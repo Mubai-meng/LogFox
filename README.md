@@ -2,55 +2,54 @@
 
 <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" width="200" />
 
-Yet another LogCat reader for Android
+又一个 Android LogCat 阅读器
 
 [![license](https://img.shields.io/github/license/F0x1d/LogFox)](./LICENSE)
 [![release](https://img.shields.io/github/v/release/F0x1d/LogFox)](https://github.com/F0x1d/LogFox/releases/latest)
 [![downloads](https://img.shields.io/github/downloads/F0x1d/LogFox/total)](https://github.com/F0x1d/LogFox/releases/latest)
 
-## Features
+## 功能
 
-- [Shizuku](https://shizuku.rikka.app/), Root & ADB support
-- Record logs and export to ZIP with device info
-- Observe and get notifications about Java/JNI crashes and ANRs
-- Powerful filters for logs
-- MCP server exposing logs, crashes and filters to AI clients
-- Accessibility support
-- Material You design
+- 支持 [Shizuku](https://shizuku.rikka.app/)、Root 与 ADB
+- 录制日志，并连同设备信息一起导出为 ZIP
+- 监听 Java/JNI 崩溃与 ANR，并及时发出通知
+- 强大的日志过滤器
+- 内置 MCP 服务器，向 AI 客户端提供日志、崩溃与过滤器
+- 无障碍支持
+- Material You 设计
 
-## MCP server
+## MCP 服务器
 
-LogFox can serve its own data to AI clients over the Model Context Protocol, so an agent reads
-logcat lines, saved crashes and filters instead of asking for screenshots.
+LogFox 可以通过 Model Context Protocol 把自身数据交给 AI 客户端，让智能体直接读取 logcat
+日志、已保存的崩溃与过滤器，不必再靠截图。
 
-Enable it in `Settings -> Service -> MCP server`, then connect a client. Because the endpoint
-speaks Streamable HTTP with bearer authentication, the config carries the token shown in the same
-screen:
+在 `设置 -> 服务 -> MCP 服务器` 中启用后即可连接客户端。端点使用带 Bearer 鉴权的
+Streamable HTTP，因此配置里要带上同一界面显示的令牌：
 
 ```json
 {
   "mcpServers": {
     "logfox": {
       "type": "http",
-      "url": "http://<device-ip>:8765/mcp",
+      "url": "http://<设备 IP>:8765/mcp",
       "headers": {
-        "Authorization": "Bearer <token>"
+        "Authorization": "Bearer <令牌>"
       }
     }
   }
 }
 ```
 
-`adb forward tcp:8765 tcp:8765` and `http://127.0.0.1:8765/mcp` work as well.
+也可以先执行 `adb forward tcp:8765 tcp:8765`，再使用 `http://127.0.0.1:8765/mcp`。
 
-Exposed tools: `logs_query`, `logs_statistics`, `logs_clear`, `logcat_dump`, `crashes_list`,
-`crash_get`, `filters_list`, `recordings_list` and `device_info`. The two resources are
-`logfox://logs/recent` and `logfox://crashes/recent`.
+提供的工具：`logs_query`、`logs_statistics`、`logs_clear`、`logcat_dump`、`crashes_list`、
+`crash_get`、`filters_list`、`recordings_list` 与 `device_info`；另有两个资源
+`logfox://logs/recent` 与 `logfox://crashes/recent`。
 
-Tool descriptions, argument hints, instructions and results follow the app language, so a Chinese
-device gets Chinese output. English and Simplified Chinese are bundled.
+工具描述、参数说明、instructions 与返回结果都跟随应用语言，中文设备上会输出中文内容，
+当前内置英文与简体中文。
 
-## Download
+## 下载
 
 <a href="https://f-droid.org/packages/com.f0x1d.logfox">
     <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
@@ -58,7 +57,7 @@ device gets Chinese output. English and Simplified Chinese are bundled.
          height="80" />
 </a>
 
-## Screenshots
+## 截图
 
 <p align="center">
   <img src="./metadata/en-US/images/phoneScreenshots/1.png" width="30%" />
@@ -68,7 +67,10 @@ device gets Chinese output. English and Simplified Chinese are bundled.
   <img src="./metadata/en-US/images/phoneScreenshots/5.png" width="30%" />
 </p>
 
-## License
+## 许可证
+
+本项目以 GNU 通用公共许可证第 3 版或更高版本发布。许可证法律文本保持英文原文，正式条款以下方
+英文为准。
 
 ```txt
 Copyright (C) 2022-2026 Maksim Zoteev
