@@ -1,8 +1,11 @@
 package com.f0x1d.logfox.feature.mcp.impl.tool
 
+import android.content.Context
 import com.f0x1d.logfox.feature.recordings.api.domain.GetAllRecordingsFlowUseCase
 import com.f0x1d.logfox.feature.recordings.api.model.LogRecording
+import com.f0x1d.logfox.feature.strings.Strings
 import com.google.gson.JsonObject
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -10,21 +13,23 @@ import java.util.Locale
 import javax.inject.Inject
 
 internal class RecordingsListTool @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val getAllRecordingsFlowUseCase: GetAllRecordingsFlowUseCase,
 ) : McpTool {
 
     override val name = "recordings_list"
 
-    override val description = "List the log recordings the user saved in LogFox with their " +
-        "creation time and the file that holds them."
+    override val description: String
+        get() = context.getString(Strings.mcp_tool_recordings_list_desc)
 
-    override val inputSchema = McpToolSchema.objectSchema(properties = emptyMap())
+    override val inputSchema: JsonObject
+        get() = McpToolSchema.objectSchema(properties = emptyMap())
 
     override suspend fun call(arguments: JsonObject): McpToolCallResult {
         val recordings = getAllRecordingsFlowUseCase().first()
 
         if (recordings.isEmpty()) {
-            return McpToolCallResult("No recording is saved.")
+            return McpToolCallResult(context.getString(Strings.mcp_recordings_empty))
         }
 
         val formatter = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US)

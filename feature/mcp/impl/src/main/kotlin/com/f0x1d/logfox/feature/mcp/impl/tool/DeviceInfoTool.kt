@@ -2,6 +2,7 @@ package com.f0x1d.logfox.feature.mcp.impl.tool
 
 import android.content.Context
 import com.f0x1d.logfox.core.context.deviceData
+import com.f0x1d.logfox.feature.strings.Strings
 import com.google.gson.JsonObject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -12,10 +13,11 @@ internal class DeviceInfoTool @Inject constructor(
 
     override val name = "device_info"
 
-    override val description = "Describe the device and the LogFox build that serves these tools: " +
-        "model, Android version, ABI list and the app version."
+    override val description: String
+        get() = context.getString(Strings.mcp_tool_device_info_desc)
 
-    override val inputSchema = McpToolSchema.objectSchema(properties = emptyMap())
+    override val inputSchema: JsonObject
+        get() = McpToolSchema.objectSchema(properties = emptyMap())
 
     override suspend fun call(arguments: JsonObject): McpToolCallResult {
         val versionName = context.packageManager
@@ -25,10 +27,13 @@ internal class DeviceInfoTool @Inject constructor(
 
         return McpToolCallResult(
             text = buildString {
-                append("App: ")
-                append(context.packageName)
-                append(' ')
-                append(versionName)
+                append(
+                    context.getString(
+                        Strings.mcp_device_app_label,
+                        context.packageName,
+                        versionName,
+                    ),
+                )
                 append('\n')
                 append(deviceData)
             },

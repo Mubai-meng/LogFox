@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.feature.preferences.api)
     implementation(projects.feature.recordings.api)
     implementation(projects.feature.terminals.api)
+    implementation(projects.strings)
 
     implementation(libs.gson)
     implementation(libs.kotlinx.coroutines.core)

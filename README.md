@@ -47,6 +47,9 @@ Exposed tools: `logs_query`, `logs_statistics`, `logs_clear`, `logcat_dump`, `cr
 `crash_get`, `filters_list`, `recordings_list` and `device_info`. The two resources are
 `logfox://logs/recent` and `logfox://crashes/recent`.
 
+Tool descriptions, argument hints, instructions and results follow the app language, so a Chinese
+device gets Chinese output. English and Simplified Chinese are bundled.
+
 ## Download
 
 <a href="https://f-droid.org/packages/com.f0x1d.logfox">

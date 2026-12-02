@@ -1,9 +1,12 @@
 package com.f0x1d.logfox.feature.mcp.impl.tool
 
+import android.content.Context
 import com.f0x1d.logfox.feature.crashes.api.domain.GetAllCrashesFlowUseCase
 import com.f0x1d.logfox.feature.crashes.api.model.AppCrash
 import com.f0x1d.logfox.feature.crashes.api.model.CrashType
+import com.f0x1d.logfox.feature.strings.Strings
 import com.google.gson.JsonObject
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -11,25 +14,29 @@ import java.util.Locale
 import javax.inject.Inject
 
 internal class CrashesListTool @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val getAllCrashesFlowUseCase: GetAllCrashesFlowUseCase,
 ) : McpTool {
 
     override val name = "crashes_list"
 
-    override val description = "List crashes captured by LogFox, optionally narrowed down by " +
-        "crash type or package name. Each entry carries the id needed by crash_get."
+    override val description: String
+        get() = context.getString(Strings.mcp_tool_crashes_list_desc)
 
-    override val inputSchema = McpToolSchema.objectSchema(
-        properties = mapOf(
-            "type" to McpToolSchema.string("Crash type to keep: JAVA, JNI or ANR"),
-            "packageName" to McpToolSchema.string("Exact package name to keep"),
-            "limit" to McpToolSchema.integer(
-                description = "Maximum number of crashes to return",
-                minimum = 1,
-                maximum = MAX_LIMIT,
+    override val inputSchema: JsonObject
+        get() = McpToolSchema.objectSchema(
+            properties = mapOf(
+                "type" to McpToolSchema.string(context.getString(Strings.mcp_arg_crash_type)),
+                "packageName" to McpToolSchema.string(
+                    context.getString(Strings.mcp_arg_crash_package),
+                ),
+                "limit" to McpToolSchema.integer(
+                    description = context.getString(Strings.mcp_arg_limit),
+                    minimum = 1,
+                    maximum = MAX_LIMIT,
+                ),
             ),
-        ),
-    )
+        )
 
     override suspend fun call(arguments: JsonObject): McpToolCallResult {
         val type = arguments.stringArgument("type")
@@ -44,7 +51,7 @@ internal class CrashesListTool @Inject constructor(
             .take(limit)
 
         if (crashes.isEmpty()) {
-            return McpToolCallResult("No crash matched.")
+            return McpToolCallResult(context.getString(Strings.mcp_crashes_empty))
         }
 
         val formatter = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US)

@@ -38,6 +38,74 @@
     <string name="mcp_running">Running on port %1$d with %2$d tools</string>
     <string name="mcp_stopped">Stopped</string>
     <string name="mcp_copied">Copied to clipboard</string>
+
+    <!-- MCP tools -->
+    <string name="mcp_tool_logs_query_desc">Query the log lines LogFox currently holds in memory. Filter by level, tag, package name, pid, keyword and timestamp to narrow a crash report down before reading it.</string>
+    <string name="mcp_tool_logs_statistics_desc">Summarize the log buffer: total lines, time range, lines per level and the most frequent tags and packages. Use it first to decide what to query in detail.</string>
+    <string name="mcp_tool_logs_clear_desc">Drop every log line LogFox currently holds, which is useful right before reproducing a bug.</string>
+    <string name="mcp_tool_logcat_dump_desc">Dump a fresh snapshot straight from logcat through the privileged backend (root, Shizuku or ADB), bypassing the in-memory buffer. Fails when no backend is authorized.</string>
+    <string name="mcp_tool_crashes_list_desc">List crashes captured by LogFox, optionally filtered by crash type or package name. Each entry carries the id needed by crash_get.</string>
+    <string name="mcp_tool_crash_get_desc">Return one crash with the log file LogFox saved for it, which is where the Java, JNI or ANR stack trace lives.</string>
+    <string name="mcp_tool_filters_list_desc">List the filters the user saved in LogFox together with their matching rules, so an agent can reuse the same criteria while querying logs.</string>
+    <string name="mcp_tool_recordings_list_desc">List the log recordings the user saved in LogFox with their creation time and the file that holds them.</string>
+    <string name="mcp_tool_device_info_desc">Describe the device and the LogFox build serving these tools: model, Android version, ABI list and the app version.</string>
+
+    <!-- MCP tool arguments -->
+    <string name="mcp_arg_levels">Only keep lines of these log levels: V, D, I, W, E, F</string>
+    <string name="mcp_arg_tag">Case-insensitive substring of the log tag</string>
+    <string name="mcp_arg_package">Exact package name the line belongs to</string>
+    <string name="mcp_arg_pid">Exact process id</string>
+    <string name="mcp_arg_keyword">Case-insensitive substring searched in tag and content</string>
+    <string name="mcp_arg_since">Keep only lines emitted at or after this Unix epoch time in milliseconds</string>
+    <string name="mcp_arg_limit">Maximum number of lines to return</string>
+    <string name="mcp_arg_newest_first">Return the newest lines first, defaults to true</string>
+    <string name="mcp_arg_top">How many tags and packages to list</string>
+    <string name="mcp_arg_single_tag">Dump only this tag</string>
+    <string name="mcp_arg_min_level">Minimum level for the default filter: V, D, I, W, E, F</string>
+    <string name="mcp_arg_crash_type">Crash type to keep: JAVA, JNI or ANR</string>
+    <string name="mcp_arg_crash_package">Exact package name to keep</string>
+    <string name="mcp_arg_crash_id">Crash id shown by crashes_list</string>
+    <string name="mcp_arg_log_limit">Maximum number of trailing log characters to return</string>
+
+    <!-- MCP resources -->
+    <string name="mcp_resource_recent_logs">Recent logs</string>
+    <string name="mcp_resource_recent_logs_desc">The last %1$d log lines LogFox holds in memory.</string>
+    <string name="mcp_resource_recent_crashes">Recent crashes</string>
+    <string name="mcp_resource_recent_crashes_desc">The %1$d most recent crashes captured by LogFox.</string>
+
+    <!-- MCP results -->
+    <string name="mcp_instructions">LogFox exposes the logs, crashes, filters and recordings this Android device already holds. Start with logs_statistics to see which tags and packages dominate, then call logs_query with tag, packageName, levels or keyword to read the interesting lines. crash_get returns the saved stack trace of one crash, logcat_dump asks the privileged backend for a fresh logcat snapshot when the in-memory buffer is not enough.</string>
+    <string name="mcp_logs_empty">No log line matched. Buffer holds %1$d line(s).</string>
+    <string name="mcp_logs_header">Buffer: %1$d line(s), matched: %2$d, returned: %3$d</string>
+    <string name="mcp_logs_stats_empty">Log buffer is empty.</string>
+    <string name="mcp_logs_stats_total">Total: %1$d line(s) from %2$s to %3$s</string>
+    <string name="mcp_logs_stats_levels">Levels: %1$s</string>
+    <string name="mcp_logs_stats_top_tags">Top tags: %1$s</string>
+    <string name="mcp_logs_stats_top_packages">Top packages: %1$s</string>
+    <string name="mcp_logs_cleared">Log buffer cleared.</string>
+    <string name="mcp_logcat_unavailable">logcat is unavailable: %1$s</string>
+    <string name="mcp_logcat_failed">logcat exited with code %1$d</string>
+    <string name="mcp_logcat_no_output">logcat returned no output.</string>
+    <string name="mcp_crashes_empty">No crash matched.</string>
+    <string name="mcp_crash_id_required">Argument id is required.</string>
+    <string name="mcp_crash_not_found">Crash #%1$d does not exist.</string>
+    <string name="mcp_crash_no_log">No log file is attached to this crash.</string>
+    <string name="mcp_crash_id_label">Crash #%1$d</string>
+    <string name="mcp_crash_type_label">Type: %1$s</string>
+    <string name="mcp_crash_package_label">Package: %1$s</string>
+    <string name="mcp_crash_app_label">App: %1$s</string>
+    <string name="mcp_crash_time_label">Time: %1$s</string>
+    <string name="mcp_filters_empty">No filter is saved.</string>
+    <string name="mcp_filters_untitled">Untitled</string>
+    <string name="mcp_recordings_empty">No recording is saved.</string>
+    <string name="mcp_resource_logs_empty">Log buffer is empty.</string>
+    <string name="mcp_resource_crashes_empty">No crash is saved.</string>
+    <string name="mcp_device_app_label">App: %1$s %2$s</string>
+    <string name="mcp_tool_name_missing">Tool name is missing</string>
+    <string name="mcp_tool_unknown">Unknown tool: %1$s</string>
+    <string name="mcp_resource_uri_missing">Resource uri is missing</string>
+    <string name="mcp_resource_unknown">Unknown resource: %1$s</string>
+    <string name="mcp_resource_read_failed">Resource read failed</string>
     <string name="source_code">Source code</string>
     <string name="unknown">Unknown</string>
     <string name="share">Share</string>

@@ -165,4 +165,83 @@
     <string name="remove_from_blacklist">从黑名单中移除</string>
     <string name="warning_blacklist">您确定要将此应用添加到黑名单吗？LogFox 将不会监听列入黑名单应用的崩溃</string>
     <string name="share_logs">分享日志</string>
+
+    <string name="mcp">MCP 服务器</string>
+    <string name="mcp_enable">启用 MCP 服务器</string>
+    <string name="mcp_enable_desc">允许 AI 客户端通过 Model Context Protocol 读取日志、崩溃与过滤器</string>
+    <string name="mcp_port">端口</string>
+    <string name="mcp_port_desc">监听端口，取值 1024 到 65535</string>
+    <string name="mcp_endpoint">端点地址</string>
+    <string name="mcp_auth_token">鉴权令牌</string>
+    <string name="mcp_running">正在监听端口 %1$d，共 %2$d 个工具</string>
+    <string name="mcp_stopped">已停止</string>
+    <string name="mcp_copied">已复制到剪贴板</string>
+
+    <!-- MCP 工具 -->
+    <string name="mcp_tool_logs_query_desc">查询 LogFox 当前内存中的日志行。可按级别、标签、包名、pid、关键字和时间戳筛选，在阅读前先把崩溃报告缩小到关键部分。</string>
+    <string name="mcp_tool_logs_statistics_desc">汇总日志缓冲区：总行数、时间范围、各级别行数以及出现最频繁的标签与包名。建议先调用它，再决定详细查询什么。</string>
+    <string name="mcp_tool_logs_clear_desc">清空 LogFox 当前保存的全部日志行，适合在复现问题前使用。</string>
+    <string name="mcp_tool_logcat_dump_desc">跳过内存缓冲区，通过特权后端（Root、Shizuku 或 ADB）直接从 logcat 抓取一份最新快照。未授权任何后端时会失败。</string>
+    <string name="mcp_tool_crashes_list_desc">列出 LogFox 捕获的崩溃，可按崩溃类型或包名筛选。每条记录都带有 crash_get 所需的 id。</string>
+    <string name="mcp_tool_crash_get_desc">返回单个崩溃及其日志文件，Java、JNI 或 ANR 的堆栈就在其中。</string>
+    <string name="mcp_tool_filters_list_desc">列出用户在 LogFox 中保存的过滤器及匹配规则，便于智能体查询日志时复用同一套条件。</string>
+    <string name="mcp_tool_recordings_list_desc">列出用户在 LogFox 中保存的日志记录，包含创建时间和对应文件。</string>
+    <string name="mcp_tool_device_info_desc">描述设备与提供这些工具 LogFox 版本：机型、Android 版本、ABI 列表和应用版本。</string>
+
+    <!-- MCP 工具参数 -->
+    <string name="mcp_arg_levels">只保留这些日志级别的行：V、D、I、W、E、F</string>
+    <string name="mcp_arg_tag">日志标签的子串，不区分大小写</string>
+    <string name="mcp_arg_package">日志行所属的完整包名</string>
+    <string name="mcp_arg_pid">完整的进程 id</string>
+    <string name="mcp_arg_keyword">在标签与内容中搜索的子串，不区分大小写</string>
+    <string name="mcp_arg_since">只保留该 Unix 时间戳（毫秒）及之后产生的日志行</string>
+    <string name="mcp_arg_limit">最多返回的日志行数</string>
+    <string name="mcp_arg_newest_first">最新的行优先返回，默认为 true</string>
+    <string name="mcp_arg_top">列出的标签与包名数量</string>
+    <string name="mcp_arg_single_tag">只抓取这个标签</string>
+    <string name="mcp_arg_min_level">默认过滤器的最低级别：V、D、I、W、E、F</string>
+    <string name="mcp_arg_crash_type">要保留的崩溃类型：JAVA、JNI 或 ANR</string>
+    <string name="mcp_arg_crash_package">要保留的完整包名</string>
+    <string name="mcp_arg_crash_id">crashes_list 显示的崩溃 id</string>
+    <string name="mcp_arg_log_limit">最多返回的日志末尾字符数</string>
+
+    <!-- MCP 资源 -->
+    <string name="mcp_resource_recent_logs">最近日志</string>
+    <string name="mcp_resource_recent_logs_desc">LogFox 内存中最近的 %1$d 行日志。</string>
+    <string name="mcp_resource_recent_crashes">最近崩溃</string>
+    <string name="mcp_resource_recent_crashes_desc">LogFox 捕获的最近 %1$d 条崩溃。</string>
+
+    <!-- MCP 结果 -->
+    <string name="mcp_instructions">LogFox 提供该 Android 设备已有的日志、崩溃、过滤器与日志记录。先调用 logs_statistics 查看哪些标签与包名占比最高，再用 logs_query 带上 tag、packageName、levels 或 keyword 读取关键行。crash_get 返回单个崩溃保存的堆栈，内存缓冲区不够时可用 logcat_dump 让特权后端抓取最新 logcat 快照。</string>
+    <string name="mcp_logs_empty">没有匹配的日志行。缓冲区当前有 %1$d 行。</string>
+    <string name="mcp_logs_header">缓冲区 %1$d 行，匹配 %2$d 行，返回 %3$d 行</string>
+    <string name="mcp_logs_stats_empty">日志缓冲区为空。</string>
+    <string name="mcp_logs_stats_total">总计 %1$d 行，时间范围 %2$s 到 %3$s</string>
+    <string name="mcp_logs_stats_levels">各级别：%1$s</string>
+    <string name="mcp_logs_stats_top_tags">高频标签：%1$s</string>
+    <string name="mcp_logs_stats_top_packages">高频包名：%1$s</string>
+    <string name="mcp_logs_cleared">日志缓冲区已清空。</string>
+    <string name="mcp_logcat_unavailable">logcat 不可用：%1$s</string>
+    <string name="mcp_logcat_failed">logcat 退出，返回码 %1$d</string>
+    <string name="mcp_logcat_no_output">logcat 没有输出。</string>
+    <string name="mcp_crashes_empty">没有匹配的崩溃。</string>
+    <string name="mcp_crash_id_required">缺少 id 参数。</string>
+    <string name="mcp_crash_not_found">崩溃 #%1$d 不存在。</string>
+    <string name="mcp_crash_no_log">该崩溃没有附带日志文件。</string>
+    <string name="mcp_crash_id_label">崩溃 #%1$d</string>
+    <string name="mcp_crash_type_label">类型：%1$s</string>
+    <string name="mcp_crash_package_label">包名：%1$s</string>
+    <string name="mcp_crash_app_label">应用：%1$s</string>
+    <string name="mcp_crash_time_label">时间：%1$s</string>
+    <string name="mcp_filters_empty">没有保存的过滤器。</string>
+    <string name="mcp_filters_untitled">未命名</string>
+    <string name="mcp_recordings_empty">没有保存的日志记录。</string>
+    <string name="mcp_resource_logs_empty">日志缓冲区为空。</string>
+    <string name="mcp_resource_crashes_empty">没有保存的崩溃。</string>
+    <string name="mcp_device_app_label">应用：%1$s %2$s</string>
+    <string name="mcp_tool_name_missing">缺少工具名称</string>
+    <string name="mcp_tool_unknown">未知工具：%1$s</string>
+    <string name="mcp_resource_uri_missing">缺少资源 uri</string>
+    <string name="mcp_resource_unknown">未知资源：%1$s</string>
+    <string name="mcp_resource_read_failed">读取资源失败</string>
 </resources>

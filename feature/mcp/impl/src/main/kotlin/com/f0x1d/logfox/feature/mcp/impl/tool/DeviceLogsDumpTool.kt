@@ -1,30 +1,34 @@
 package com.f0x1d.logfox.feature.mcp.impl.tool
 
+import android.content.Context
+import com.f0x1d.logfox.feature.strings.Strings
 import com.f0x1d.logfox.feature.terminals.api.domain.GetDefaultTerminalUseCase
 import com.google.gson.JsonObject
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 internal class DeviceLogsDumpTool @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val getDefaultTerminalUseCase: GetDefaultTerminalUseCase,
 ) : McpTool {
 
     override val name = "logcat_dump"
 
-    override val description = "Dump a fresh snapshot straight from logcat through LogFox's " +
-        "privileged backend (root, Shizuku or ADB), bypassing the in-memory buffer. " +
-        "Fails when no backend is authorized."
+    override val description: String
+        get() = context.getString(Strings.mcp_tool_logcat_dump_desc)
 
-    override val inputSchema = McpToolSchema.objectSchema(
-        properties = mapOf(
-            "lines" to McpToolSchema.integer(
-                description = "Number of lines to ask logcat for",
-                minimum = 1,
-                maximum = MAX_LINES,
+    override val inputSchema: JsonObject
+        get() = McpToolSchema.objectSchema(
+            properties = mapOf(
+                "lines" to McpToolSchema.integer(
+                    description = context.getString(Strings.mcp_arg_limit),
+                    minimum = 1,
+                    maximum = MAX_LINES,
+                ),
+                "tag" to McpToolSchema.string(context.getString(Strings.mcp_arg_single_tag)),
+                "level" to McpToolSchema.string(context.getString(Strings.mcp_arg_min_level)),
             ),
-            "tag" to McpToolSchema.string("Dump only this tag"),
-            "level" to McpToolSchema.string("Minimum level for the default filter: V, D, I, W, E, F"),
-        ),
-    )
+        )
 
     override suspend fun call(arguments: JsonObject): McpToolCallResult {
         val lines = (arguments.intArgument("lines") ?: DEFAULT_LINES).coerceIn(1, MAX_LINES)
@@ -53,7 +57,10 @@ internal class DeviceLogsDumpTool @Inject constructor(
             getDefaultTerminalUseCase().executeNow(*command.toTypedArray())
         } catch (throwable: Throwable) {
             return McpToolCallResult(
-                text = "logcat is unavailable: ${throwable.message}",
+                text = context.getString(
+                    Strings.mcp_logcat_unavailable,
+                    throwable.message.orEmpty(),
+                ),
                 isError = true,
             )
         }
@@ -61,13 +68,15 @@ internal class DeviceLogsDumpTool @Inject constructor(
         if (!result.isSuccessful) {
             return McpToolCallResult(
                 text = result.errorOutput.ifBlank {
-                    "logcat exited with code ${result.exitCode}"
+                    context.getString(Strings.mcp_logcat_failed, result.exitCode)
                 },
                 isError = true,
             )
         }
 
-        return McpToolCallResult(result.output.ifBlank { "logcat returned no output." })
+        return McpToolCallResult(
+            result.output.ifBlank { context.getString(Strings.mcp_logcat_no_output) },
+        )
     }
 
     private companion object {

@@ -4,6 +4,7 @@ import android.content.Context
 import com.f0x1d.logfox.feature.mcp.impl.McpResourceRegistry
 import com.f0x1d.logfox.feature.mcp.impl.McpToolRegistry
 import com.f0x1d.logfox.feature.mcp.impl.tool.McpToolCallResult
+import com.f0x1d.logfox.feature.strings.Strings
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -134,7 +135,7 @@ internal class McpProtocolHandler @Inject constructor(
                     addProperty("version", appVersion())
                 },
             )
-            addProperty("instructions", INSTRUCTIONS)
+            addProperty("instructions", context.getString(Strings.mcp_instructions))
         }
 
         return McpProtocolResult(
@@ -169,17 +170,17 @@ internal class McpProtocolHandler @Inject constructor(
             ?: return McpJsonRpc.error(
                 id,
                 McpJsonRpc.INVALID_PARAMS,
-                "Tool name is missing",
+                context.getString(Strings.mcp_tool_name_missing),
             )
 
         val tool = mcpToolRegistry.find(toolName)
             ?: return McpJsonRpc.error(
                 id,
                 McpJsonRpc.INVALID_PARAMS,
-                "Unknown tool: $toolName",
+                context.getString(Strings.mcp_tool_unknown, toolName),
             )
 
-        val arguments = params?.get("arguments")
+        val arguments = params.get("arguments")
             ?.takeIf { element -> element.isJsonObject }
             ?.asJsonObject
             ?: JsonObject()
@@ -241,14 +242,14 @@ internal class McpProtocolHandler @Inject constructor(
             ?: return McpJsonRpc.error(
                 id,
                 McpJsonRpc.INVALID_PARAMS,
-                "Resource uri is missing",
+                context.getString(Strings.mcp_resource_uri_missing),
             )
 
         val resource = mcpResourceRegistry.find(uri)
             ?: return McpJsonRpc.error(
                 id,
                 McpJsonRpc.INVALID_PARAMS,
-                "Unknown resource: $uri",
+                context.getString(Strings.mcp_resource_unknown, uri),
             )
 
         val text = try {
@@ -259,7 +260,7 @@ internal class McpProtocolHandler @Inject constructor(
             return McpJsonRpc.error(
                 id,
                 McpJsonRpc.INTERNAL_ERROR,
-                throwable.message ?: "Resource read failed",
+                throwable.message ?: context.getString(Strings.mcp_resource_read_failed),
             )
         }
 
@@ -299,13 +300,5 @@ internal class McpProtocolHandler @Inject constructor(
             "2025-03-26",
             "2024-11-05",
         )
-
-        val INSTRUCTIONS = """
-            LogFox exposes the logs, crashes, filters and recordings this Android device already holds.
-            Start with logs_statistics to see which tags and packages dominate, then call logs_query
-            with tag, packageName, levels or keyword to read the interesting lines. crash_get returns
-            the saved stack trace of one crash, logcat_dump asks the privileged backend for a fresh
-            logcat snapshot when the in-memory buffer is not enough.
-        """.trimIndent()
     }
 }

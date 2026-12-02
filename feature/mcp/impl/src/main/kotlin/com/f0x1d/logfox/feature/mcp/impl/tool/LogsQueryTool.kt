@@ -1,39 +1,45 @@
 package com.f0x1d.logfox.feature.mcp.impl.tool
 
+import android.content.Context
 import com.f0x1d.logfox.feature.logging.api.domain.GetLogsSnapshotUseCase
 import com.f0x1d.logfox.feature.logging.api.model.LogLevel
 import com.f0x1d.logfox.feature.logging.api.model.LogLine
+import com.f0x1d.logfox.feature.strings.Strings
 import com.google.gson.JsonObject
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 internal class LogsQueryTool @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val getLogsSnapshotUseCase: GetLogsSnapshotUseCase,
 ) : McpTool {
 
     override val name = "logs_query"
 
-    override val description = "Query the log lines LogFox currently holds in memory. " +
-        "Supports filtering by level, tag, package name, pid, keyword and timestamp, " +
-        "so a whole crash report can be narrowed down before reading it."
+    override val description: String
+        get() = context.getString(Strings.mcp_tool_logs_query_desc)
 
-    override val inputSchema = McpToolSchema.objectSchema(
-        properties = mapOf(
-            "levels" to McpToolSchema.stringArray(
-                "Only keep lines of these log levels: V, D, I, W, E, F",
+    override val inputSchema: JsonObject
+        get() = McpToolSchema.objectSchema(
+            properties = mapOf(
+                "levels" to McpToolSchema.stringArray(
+                    context.getString(Strings.mcp_arg_levels),
+                ),
+                "tag" to McpToolSchema.string(context.getString(Strings.mcp_arg_tag)),
+                "packageName" to McpToolSchema.string(context.getString(Strings.mcp_arg_package)),
+                "pid" to McpToolSchema.string(context.getString(Strings.mcp_arg_pid)),
+                "keyword" to McpToolSchema.string(context.getString(Strings.mcp_arg_keyword)),
+                "since" to McpToolSchema.integer(context.getString(Strings.mcp_arg_since)),
+                "limit" to McpToolSchema.integer(
+                    description = context.getString(Strings.mcp_arg_limit),
+                    minimum = 1,
+                    maximum = MAX_LIMIT,
+                ),
+                "newestFirst" to McpToolSchema.boolean(
+                    context.getString(Strings.mcp_arg_newest_first),
+                ),
             ),
-            "tag" to McpToolSchema.string("Case-insensitive substring of the log tag"),
-            "packageName" to McpToolSchema.string("Exact package name the line belongs to"),
-            "pid" to McpToolSchema.string("Exact process id"),
-            "keyword" to McpToolSchema.string("Case-insensitive substring searched in tag and content"),
-            "since" to McpToolSchema.integer("Keep only lines emitted at or after this Unix epoch time in milliseconds"),
-            "limit" to McpToolSchema.integer(
-                description = "Maximum number of lines to return",
-                minimum = 1,
-                maximum = MAX_LIMIT,
-            ),
-            "newestFirst" to McpToolSchema.boolean("Return the newest lines first, defaults to true"),
-        ),
-    )
+        )
 
     override suspend fun call(arguments: JsonObject): McpToolCallResult {
         val allLines = getLogsSnapshotUseCase()
@@ -62,7 +68,7 @@ internal class LogsQueryTool @Inject constructor(
 
         if (matched.isEmpty()) {
             return McpToolCallResult(
-                text = "No log line matched. Buffer holds ${allLines.size} line(s).",
+                text = context.getString(Strings.mcp_logs_empty, allLines.size),
             )
         }
 
@@ -73,12 +79,14 @@ internal class LogsQueryTool @Inject constructor(
 
         return McpToolCallResult(
             text = buildString {
-                append("Buffer: ")
-                append(allLines.size)
-                append(" line(s), matched: ")
-                append(matched.size)
-                append(", returned: ")
-                append(returned.size)
+                append(
+                    context.getString(
+                        Strings.mcp_logs_header,
+                        allLines.size,
+                        matched.size,
+                        returned.size,
+                    ),
+                )
                 append('\n')
                 returned.forEach { line ->
                     append(LogLineText.format(line, formatter))
