@@ -28,6 +28,16 @@
     <string name="check">Check</string>
     <string name="developer">Developer</string>
     <string name="service">Service</string>
+    <string name="mcp">MCP server</string>
+    <string name="mcp_enable">Enable MCP server</string>
+    <string name="mcp_enable_desc">Let AI clients read logs, crashes and filters over the Model Context Protocol</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_port_desc">Port to listen on, 1024 to 65535</string>
+    <string name="mcp_endpoint">Endpoint</string>
+    <string name="mcp_auth_token">Auth token</string>
+    <string name="mcp_running">Running on port %1$d with %2$d tools</string>
+    <string name="mcp_stopped">Stopped</string>
+    <string name="mcp_copied">Copied to clipboard</string>
     <string name="source_code">Source code</string>
     <string name="unknown">Unknown</string>
     <string name="share">Share</string>

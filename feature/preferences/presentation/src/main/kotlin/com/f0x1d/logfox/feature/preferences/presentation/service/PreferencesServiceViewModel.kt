@@ -14,9 +14,19 @@ internal class PreferencesServiceViewModel @Inject constructor(
     initialState = PreferencesServiceState(
         selectedTerminalType = TerminalType.Default,
         terminalNames = emptyList(),
+        mcpEnabled = false,
+        mcpRunning = false,
+        mcpPort = DEFAULT_MCP_PORT,
+        mcpEndpoint = "",
+        mcpToken = "",
+        mcpToolCount = 0,
     ),
     reducer = reducer,
     effectHandlers = listOf(effectHandler),
     viewStateMapper = viewStateMapper,
     initialSideEffects = listOf(PreferencesServiceSideEffect.LoadPreferences),
-)
+) {
+    private companion object {
+        const val DEFAULT_MCP_PORT = 8765
+    }
+}

@@ -1,0 +1,9 @@
+package com.f0x1d.logfox.feature.preferences.impl.data.mcp
+
+import com.fredporciuncula.flow.preferences.Preference
+
+internal interface McpSettingsLocalDataSource {
+    fun enabled(): Preference<Boolean>
+    fun port(): Preference<Int>
+    fun token(): Preference<String>
+}

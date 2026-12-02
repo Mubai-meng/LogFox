@@ -8,6 +8,8 @@ internal sealed interface PreferencesServiceSideEffect {
     data class CheckTerminalSupport(val type: TerminalType) : PreferencesServiceSideEffect
     data class SaveTerminalType(val type: TerminalType) : PreferencesServiceSideEffect
     data object RestartLogging : PreferencesServiceSideEffect
+    data class SetMcpEnabled(val enabled: Boolean) : PreferencesServiceSideEffect
+    data class SetMcpPort(val port: Int) : PreferencesServiceSideEffect
 
     // UI side effects - handled by Fragment
     data object ShowTerminalRestartDialog : PreferencesServiceSideEffect

@@ -5,4 +5,10 @@ import com.f0x1d.logfox.feature.terminals.api.base.TerminalType
 internal data class PreferencesServiceState(
     val selectedTerminalType: TerminalType,
     val terminalNames: List<String>,
+    val mcpEnabled: Boolean,
+    val mcpRunning: Boolean,
+    val mcpPort: Int,
+    val mcpEndpoint: String,
+    val mcpToken: String,
+    val mcpToolCount: Int,
 )

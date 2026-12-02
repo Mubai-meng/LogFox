@@ -12,6 +12,7 @@ android {
 
 dependencies {
     implementation(projects.feature.preferences.api)
+    implementation(projects.feature.mcp.api)
     implementation(projects.feature.logging.api)
     implementation(projects.feature.notifications.api)
     implementation(projects.feature.terminals.api)
@@ -21,6 +22,7 @@ dependencies {
     implementation(projects.core.ui.dialog)
     implementation(projects.core.ui.preference)
     implementation(projects.core.context)
+    implementation(projects.core.copy)
     implementation(projects.core.compat)
     implementation(projects.core.logging)
     implementation(projects.core.tea.android)

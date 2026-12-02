@@ -9,5 +9,11 @@ internal class PreferencesServiceViewStateMapper @Inject constructor() :
     override fun map(state: PreferencesServiceState) = PreferencesServiceViewState(
         selectedTerminalType = state.selectedTerminalType,
         terminalNames = state.terminalNames,
+        mcpEnabled = state.mcpEnabled,
+        mcpRunning = state.mcpRunning,
+        mcpPort = state.mcpPort,
+        mcpEndpoint = state.mcpEndpoint,
+        mcpToken = state.mcpToken,
+        mcpToolCount = state.mcpToolCount,
     )
 }

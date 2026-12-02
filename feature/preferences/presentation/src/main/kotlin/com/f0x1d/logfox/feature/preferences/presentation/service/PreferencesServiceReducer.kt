@@ -25,6 +25,31 @@ internal class PreferencesServiceReducer @Inject constructor() : Reducer<Prefere
             ).noSideEffects()
         }
 
+        is PreferencesServiceCommand.McpStateLoaded -> {
+            state.copy(
+                mcpEnabled = command.enabled,
+                mcpRunning = command.running,
+                mcpPort = command.port,
+                mcpEndpoint = command.endpoint,
+                mcpToken = command.token,
+                mcpToolCount = command.toolCount,
+            ).noSideEffects()
+        }
+
+        is PreferencesServiceCommand.McpEnabledChanged -> {
+            state.copy(mcpEnabled = command.enabled).withSideEffects(
+                PreferencesServiceSideEffect.SetMcpEnabled(command.enabled),
+            )
+        }
+
+        is PreferencesServiceCommand.McpPortChanged -> {
+            if (command.port in MIN_MCP_PORT..MAX_MCP_PORT) {
+                state.withSideEffects(PreferencesServiceSideEffect.SetMcpPort(command.port))
+            } else {
+                state.noSideEffects()
+            }
+        }
+
         is PreferencesServiceCommand.TerminalSelected -> {
             if (state.selectedTerminalType == command.type) {
                 // Same terminal selected, just restart logging
@@ -68,5 +93,10 @@ internal class PreferencesServiceReducer @Inject constructor() : Reducer<Prefere
         is PreferencesServiceCommand.ConfirmRestartLogging -> {
             state.withSideEffects(PreferencesServiceSideEffect.RestartLogging)
         }
+    }
+
+    private companion object {
+        const val MIN_MCP_PORT = 1024
+        const val MAX_MCP_PORT = 65535
     }
 }

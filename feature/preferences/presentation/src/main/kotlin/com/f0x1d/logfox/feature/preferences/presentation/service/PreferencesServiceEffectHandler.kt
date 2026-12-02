@@ -3,11 +3,16 @@ package com.f0x1d.logfox.feature.preferences.presentation.service
 import android.content.Context
 import com.f0x1d.logfox.core.tea.EffectHandler
 import com.f0x1d.logfox.feature.logging.api.presentation.LoggingServiceDelegate
+import com.f0x1d.logfox.feature.mcp.api.domain.GetMcpServerStateFlowUseCase
+import com.f0x1d.logfox.feature.mcp.api.domain.SetMcpServerEnabledUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.terminal.GetSelectedTerminalTypeFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.terminal.SetSelectedTerminalTypeUseCase
 import com.f0x1d.logfox.feature.terminals.api.base.Terminal
 import com.f0x1d.logfox.feature.terminals.api.base.TerminalType
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 internal class PreferencesServiceEffectHandler @Inject constructor(
@@ -16,6 +21,9 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
     private val setSelectedTerminalTypeUseCase: SetSelectedTerminalTypeUseCase,
     private val terminals: Map<TerminalType, @JvmSuppressWildcards Terminal>,
     private val loggingServiceDelegate: LoggingServiceDelegate,
+    private val getMcpServerStateFlowUseCase: GetMcpServerStateFlowUseCase,
+    private val setMcpServerEnabledUseCase: SetMcpServerEnabledUseCase,
+    private val setMcpPortUseCase: SetMcpPortUseCase,
 ) : EffectHandler<PreferencesServiceSideEffect, PreferencesServiceCommand> {
 
     override suspend fun handle(
@@ -23,17 +31,42 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
         onCommand: suspend (PreferencesServiceCommand) -> Unit,
     ) {
         when (effect) {
-            is PreferencesServiceSideEffect.LoadPreferences -> {
-                getSelectedTerminalTypeFlowUseCase().collect { selectedType ->
-                    onCommand(
-                        PreferencesServiceCommand.PreferencesLoaded(
-                            selectedTerminalType = selectedType,
-                            terminalNames = TerminalType.entries.map { type ->
-                                context.getString(terminals.getValue(type).title)
-                            },
-                        ),
-                    )
+            is PreferencesServiceSideEffect.LoadPreferences -> coroutineScope {
+                launch {
+                    getSelectedTerminalTypeFlowUseCase().collect { selectedType ->
+                        onCommand(
+                            PreferencesServiceCommand.PreferencesLoaded(
+                                selectedTerminalType = selectedType,
+                                terminalNames = TerminalType.entries.map { type ->
+                                    context.getString(terminals.getValue(type).title)
+                                },
+                            ),
+                        )
+                    }
                 }
+
+                launch {
+                    getMcpServerStateFlowUseCase().collect { mcpState ->
+                        onCommand(
+                            PreferencesServiceCommand.McpStateLoaded(
+                                enabled = mcpState.enabled,
+                                running = mcpState.running,
+                                port = mcpState.port,
+                                endpoint = mcpState.endpoint,
+                                token = mcpState.token,
+                                toolCount = mcpState.toolCount,
+                            ),
+                        )
+                    }
+                }
+            }
+
+            is PreferencesServiceSideEffect.SetMcpEnabled -> {
+                setMcpServerEnabledUseCase(effect.enabled)
+            }
+
+            is PreferencesServiceSideEffect.SetMcpPort -> {
+                setMcpPortUseCase(effect.port)
             }
 
             is PreferencesServiceSideEffect.CheckTerminalSupport -> {

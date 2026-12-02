@@ -53,6 +53,38 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/mcp"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="false">
+
+        <SwitchPreferenceCompat
+            android:title="@string/mcp_enable"
+            android:summary="@string/mcp_enable_desc"
+            android:key="pref_mcp_enabled"
+            android:defaultValue="false"
+            app:singleLineTitle="false"
+            app:widgetLayout="@layout/preference_material_switch"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:title="@string/mcp_port"
+            android:key="pref_mcp_port"
+            android:persistent="false"
+            android:dialogMessage="@string/mcp_port_desc"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:title="@string/mcp_endpoint"
+            android:key="pref_mcp_endpoint"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:title="@string/mcp_auth_token"
+            android:key="pref_mcp_auth_token"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/exports"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="false">

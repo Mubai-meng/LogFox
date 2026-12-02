@@ -3,6 +3,7 @@ package com.f0x1d.logfox.feature.preferences.impl.di
 import com.f0x1d.logfox.feature.preferences.api.data.CrashesSettingsRepository
 import com.f0x1d.logfox.feature.preferences.api.data.DateTimeSettingsRepository
 import com.f0x1d.logfox.feature.preferences.api.data.LogsSettingsRepository
+import com.f0x1d.logfox.feature.preferences.api.data.McpSettingsRepository
 import com.f0x1d.logfox.feature.preferences.api.data.NotificationsSettingsRepository
 import com.f0x1d.logfox.feature.preferences.api.data.ServiceSettingsRepository
 import com.f0x1d.logfox.feature.preferences.api.data.TerminalSettingsRepository
@@ -60,6 +61,11 @@ import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogTagUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogTidUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogTimeUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogUidUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpEnabledFlowUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpPortFlowUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpTokenUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpEnabledUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.notifications.GetAskedNotificationsPermissionUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.notifications.SetAskedNotificationsPermissionUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.service.GetLogFileExtensionUseCase
@@ -83,6 +89,9 @@ import com.f0x1d.logfox.feature.preferences.impl.data.datetime.DateTimeSettingsR
 import com.f0x1d.logfox.feature.preferences.impl.data.logs.LogsSettingsLocalDataSource
 import com.f0x1d.logfox.feature.preferences.impl.data.logs.LogsSettingsLocalDataSourceImpl
 import com.f0x1d.logfox.feature.preferences.impl.data.logs.LogsSettingsRepositoryImpl
+import com.f0x1d.logfox.feature.preferences.impl.data.mcp.McpSettingsLocalDataSource
+import com.f0x1d.logfox.feature.preferences.impl.data.mcp.McpSettingsLocalDataSourceImpl
+import com.f0x1d.logfox.feature.preferences.impl.data.mcp.McpSettingsRepositoryImpl
 import com.f0x1d.logfox.feature.preferences.impl.data.notifications.NotificationsSettingsLocalDataSource
 import com.f0x1d.logfox.feature.preferences.impl.data.notifications.NotificationsSettingsLocalDataSourceImpl
 import com.f0x1d.logfox.feature.preferences.impl.data.notifications.NotificationsSettingsRepositoryImpl
@@ -148,6 +157,11 @@ import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogTagUseCas
 import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogTidUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogTimeUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogUidUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpEnabledFlowUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpPortFlowUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpTokenUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpEnabledUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpPortUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.notifications.GetAskedNotificationsPermissionUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.notifications.SetAskedNotificationsPermissionUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.service.GetLogFileExtensionUseCaseImpl
@@ -244,6 +258,17 @@ internal interface PreferencesModule {
     fun bindServiceSettingsRepository(
         impl: ServiceSettingsRepositoryImpl,
     ): ServiceSettingsRepository
+
+    // MCP Settings
+    @Binds
+    @Singleton
+    fun bindMcpSettingsLocalDataSource(
+        impl: McpSettingsLocalDataSourceImpl,
+    ): McpSettingsLocalDataSource
+
+    @Binds
+    @Singleton
+    fun bindMcpSettingsRepository(impl: McpSettingsRepositoryImpl): McpSettingsRepository
 
     // Notifications Settings
     @Binds
@@ -597,4 +622,22 @@ internal interface PreferencesModule {
     fun bindGetLogFileExtensionUseCase(
         impl: GetLogFileExtensionUseCaseImpl,
     ): GetLogFileExtensionUseCase
+
+    // MCP Use Cases
+    @Binds
+    fun bindGetMcpEnabledFlowUseCase(
+        impl: GetMcpEnabledFlowUseCaseImpl,
+    ): GetMcpEnabledFlowUseCase
+
+    @Binds
+    fun bindSetMcpEnabledUseCase(impl: SetMcpEnabledUseCaseImpl): SetMcpEnabledUseCase
+
+    @Binds
+    fun bindGetMcpPortFlowUseCase(impl: GetMcpPortFlowUseCaseImpl): GetMcpPortFlowUseCase
+
+    @Binds
+    fun bindSetMcpPortUseCase(impl: SetMcpPortUseCaseImpl): SetMcpPortUseCase
+
+    @Binds
+    fun bindGetMcpTokenUseCase(impl: GetMcpTokenUseCaseImpl): GetMcpTokenUseCase
 }

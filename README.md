@@ -14,8 +14,38 @@ Yet another LogCat reader for Android
 - Record logs and export to ZIP with device info
 - Observe and get notifications about Java/JNI crashes and ANRs
 - Powerful filters for logs
+- MCP server exposing logs, crashes and filters to AI clients
 - Accessibility support
 - Material You design
+
+## MCP server
+
+LogFox can serve its own data to AI clients over the Model Context Protocol, so an agent reads
+logcat lines, saved crashes and filters instead of asking for screenshots.
+
+Enable it in `Settings -> Service -> MCP server`, then connect a client. Because the endpoint
+speaks Streamable HTTP with bearer authentication, the config carries the token shown in the same
+screen:
+
+```json
+{
+  "mcpServers": {
+    "logfox": {
+      "type": "http",
+      "url": "http://<device-ip>:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer <token>"
+      }
+    }
+  }
+}
+```
+
+`adb forward tcp:8765 tcp:8765` and `http://127.0.0.1:8765/mcp` work as well.
+
+Exposed tools: `logs_query`, `logs_statistics`, `logs_clear`, `logcat_dump`, `crashes_list`,
+`crash_get`, `filters_list`, `recordings_list` and `device_info`. The two resources are
+`logfox://logs/recent` and `logfox://crashes/recent`.
 
 ## Download
 
