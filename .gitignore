@@ -12,3 +12,5 @@ build
 local.properties
 *.jks
 !/app/keystore-fallback/main.jks
+
+.aicode/
