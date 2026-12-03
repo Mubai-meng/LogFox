@@ -1,68 +1,85 @@
-name: Release
+name: Release APK (arm64-v8a)
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name, e.g. 2.2.0'
+        required: true
+        type: string
+      version_code:
+        description: 'Version code, e.g. 85'
+        required: true
+        type: string
+      tag:
+        description: 'Release tag, empty means v<version_name>-<version_code>'
+        required: false
+        type: string
+        default: ''
+
+env:
+  VERSION_NAME: ${{ inputs.version_name }}
+  VERSION_CODE: ${{ inputs.version_code }}
+  KEYSTORE_REPOSITORY: ${{ secrets.KEYSTORE_GIT_REPOSITORY }}
+  KEYSTORE_ACCESS_TOKEN: ${{ secrets.KEYSTORE_ACCESS_TOKEN }}
+  KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD || 'android' }}
+  ALIAS: ${{ secrets.ALIAS || 'androiddebugkey' }}
+  KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'android' }}
 
 jobs:
-  extract_version:
-    name: Extract Version
+  build:
+    name: Build Release APK
     runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.extract.outputs.tag }}
-      version_name: ${{ steps.extract.outputs.version_name }}
-      version_code: ${{ steps.extract.outputs.version_code }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
         with:
-          fetch-depth: 0
+          java-version: 21
+          distribution: oracle
+          cache: 'gradle'
 
-      - name: Extract version from tag
-        id: extract
+      - name: Prepare keystore
         run: |
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            TAG="${GITHUB_REF_NAME}"
+          mkdir -p app/keystore
+          if [[ -n "$KEYSTORE_REPOSITORY" && -n "$KEYSTORE_ACCESS_TOKEN" ]]; then
+            git config --global credential.helper store
+            printf 'https://x-access-token:%s@github.com\n' "$KEYSTORE_ACCESS_TOKEN" >> "$HOME/.git-credentials"
+            git clone --depth 1 "https://github.com/${KEYSTORE_REPOSITORY}.git" app/keystore
           else
-            TAG="$(git describe --tags --abbrev=0)"
+            cp app/keystore-fallback/main.jks app/keystore/main.jks
           fi
-          # Tag format: v2.2.0-70
-          VERSION_NAME="${TAG%-*}"
-          VERSION_NAME="${VERSION_NAME#v}"
-          VERSION_CODE="${TAG##*-}"
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
-          echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
-          echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
 
-  build:
-    name: Build APK
-    needs: extract_version
-    uses: ./.github/workflows/build_apk_job.yml
-    with:
-      version_name: ${{ needs.extract_version.outputs.version_name }}
-      version_code: ${{ needs.extract_version.outputs.version_code }}
-      abis: 'arm64-v8a'
-    secrets: inherit
+      - name: Build APK
+        run: bash ./gradlew :app:assembleRelease --no-daemon --quiet -Plogfox.abis=arm64-v8a
 
-  release:
-    name: Create GitHub Release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: logfox-release-arm64-v8a
+          compression-level: 0
+          path: app/build/outputs/apk/release/LogFox-*.apk
+
+  publish:
+    name: Publish GitHub Release
     runs-on: ubuntu-latest
-    needs: [extract_version, build]
+    needs: build
     permissions:
       contents: write
     steps:
       - name: Download APK
         uses: actions/download-artifact@v4
         with:
-          name: logfox-release
+          name: logfox-release-arm64-v8a
           path: ./apk
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ needs.extract_version.outputs.tag }}
-          name: ${{ needs.extract_version.outputs.version_name }}
+          tag_name: ${{ inputs.tag != '' && inputs.tag || format('v{0}-{1}', inputs.version_name, inputs.version_code) }}
+          name: ${{ inputs.version_name }}
           files: ./apk/*.apk
+          overwrite_files: true
           generate_release_notes: true

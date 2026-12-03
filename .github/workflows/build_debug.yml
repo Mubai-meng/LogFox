@@ -1,0 +1,44 @@
+name: Debug APK (arm64-v8a)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name, empty means "unknown"'
+        required: false
+        type: string
+        default: ''
+      version_code:
+        description: 'Version code, empty means the Gradle default'
+        required: false
+        type: string
+        default: ''
+
+env:
+  VERSION_NAME: ${{ inputs.version_name }}
+  VERSION_CODE: ${{ inputs.version_code }}
+
+jobs:
+  build:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: oracle
+          cache: 'gradle'
+
+      - name: Build APK
+        run: bash ./gradlew :app:assembleDebug --no-daemon --quiet -Plogfox.abis=arm64-v8a
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: logfox-debug-arm64-v8a
+          compression-level: 0
+          path: app/build/outputs/apk/debug/LogFox-*.apk
