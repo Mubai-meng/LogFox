@@ -2,7 +2,7 @@
 
 <img src="./app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" width="200" />
 
-又一个 Android LogCat 阅读器
+一个 Android LogCat 阅读器
 
 [![license](https://img.shields.io/github/license/F0x1d/LogFox)](./LICENSE)
 [![release](https://img.shields.io/github/v/release/F0x1d/LogFox)](https://github.com/F0x1d/LogFox/releases/latest)
