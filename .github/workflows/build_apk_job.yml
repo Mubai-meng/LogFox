@@ -23,9 +23,6 @@ on:
         default: ''
 
 env:
-  KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-  ALIAS: ${{ secrets.ALIAS }}
-  KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
   VERSION_NAME: ${{ inputs.version_name }}
   VERSION_CODE: ${{ inputs.version_code }}
 
@@ -45,16 +42,25 @@ jobs:
           cache: 'gradle'
 
       - name: Checkout keystore repository
-        if: ${{ inputs.checkout_keystore }}
+        if: ${{ inputs.checkout_keystore && secrets.KEYSTORE_GIT_REPOSITORY != '' && secrets.KEYSTORE_ACCESS_TOKEN != '' }}
         uses: actions/checkout@v4
         with:
           repository: ${{ secrets.KEYSTORE_GIT_REPOSITORY }}
           token: ${{ secrets.KEYSTORE_ACCESS_TOKEN }}
           path: app/keystore
 
+      - name: Prepare fallback keystore
+        if: ${{ inputs.checkout_keystore && (secrets.KEYSTORE_GIT_REPOSITORY == '' || secrets.KEYSTORE_ACCESS_TOKEN == '') }}
+        run: |
+          mkdir -p app/keystore
+          cp app/keystore-fallback/main.jks app/keystore/main.jks
+
       - name: Build APK
         env:
           ABIS: ${{ inputs.abis }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD || 'android' }}
+          ALIAS: ${{ secrets.ALIAS || 'androiddebugkey' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'android' }}
         run: |
           GRADLE_ARGS=()
           if [[ -n "$ABIS" ]]; then
