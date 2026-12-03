@@ -78,6 +78,15 @@
             android:key="pref_mcp_endpoint"
             app:iconSpaceReserved="false" />
 
+        <SwitchPreferenceCompat
+            android:title="@string/mcp_auth_enable"
+            android:summary="@string/mcp_auth_enable_desc"
+            android:key="pref_mcp_auth_enabled"
+            android:defaultValue="true"
+            app:singleLineTitle="false"
+            app:widgetLayout="@layout/preference_material_switch"
+            app:iconSpaceReserved="false" />
+
         <Preference
             android:title="@string/mcp_auth_token"
             android:key="pref_mcp_auth_token"

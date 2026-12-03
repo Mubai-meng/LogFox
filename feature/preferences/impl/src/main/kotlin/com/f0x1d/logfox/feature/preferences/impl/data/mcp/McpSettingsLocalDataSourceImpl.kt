@@ -28,11 +28,17 @@ internal class McpSettingsLocalDataSourceImpl @Inject constructor(
         defaultValue = "",
     )
 
+    override fun authEnabled(): Preference<Boolean> = booleanPreference(
+        key = KEY_AUTH_ENABLED,
+        defaultValue = true,
+    )
+
     private companion object {
         const val DEFAULT_PORT = 8765
 
         const val KEY_ENABLED = "pref_mcp_enabled"
         const val KEY_PORT = "pref_mcp_port"
         const val KEY_TOKEN = "pref_mcp_token"
+        const val KEY_AUTH_ENABLED = "pref_mcp_auth_enabled"
     }
 }

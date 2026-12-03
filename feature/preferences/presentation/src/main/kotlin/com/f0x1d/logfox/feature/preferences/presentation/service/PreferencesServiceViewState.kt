@@ -10,5 +10,6 @@ internal data class PreferencesServiceViewState(
     val mcpPort: Int,
     val mcpEndpoint: String,
     val mcpToken: String,
+    val mcpAuthEnabled: Boolean,
     val mcpToolCount: Int,
 )

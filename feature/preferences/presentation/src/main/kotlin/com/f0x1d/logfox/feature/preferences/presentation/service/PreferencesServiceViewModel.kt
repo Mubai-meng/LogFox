@@ -19,6 +19,7 @@ internal class PreferencesServiceViewModel @Inject constructor(
         mcpPort = DEFAULT_MCP_PORT,
         mcpEndpoint = "",
         mcpToken = "",
+        mcpAuthEnabled = true,
         mcpToolCount = 0,
     ),
     reducer = reducer,

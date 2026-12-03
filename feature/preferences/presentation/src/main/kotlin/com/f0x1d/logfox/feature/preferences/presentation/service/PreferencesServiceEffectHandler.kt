@@ -5,6 +5,7 @@ import com.f0x1d.logfox.core.tea.EffectHandler
 import com.f0x1d.logfox.feature.logging.api.presentation.LoggingServiceDelegate
 import com.f0x1d.logfox.feature.mcp.api.domain.GetMcpServerStateFlowUseCase
 import com.f0x1d.logfox.feature.mcp.api.domain.SetMcpServerEnabledUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpAuthEnabledUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.terminal.GetSelectedTerminalTypeFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.terminal.SetSelectedTerminalTypeUseCase
@@ -24,6 +25,7 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
     private val getMcpServerStateFlowUseCase: GetMcpServerStateFlowUseCase,
     private val setMcpServerEnabledUseCase: SetMcpServerEnabledUseCase,
     private val setMcpPortUseCase: SetMcpPortUseCase,
+    private val setMcpAuthEnabledUseCase: SetMcpAuthEnabledUseCase,
 ) : EffectHandler<PreferencesServiceSideEffect, PreferencesServiceCommand> {
 
     override suspend fun handle(
@@ -54,6 +56,7 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
                                 port = mcpState.port,
                                 endpoint = mcpState.endpoint,
                                 token = mcpState.token,
+                                authEnabled = mcpState.authEnabled,
                                 toolCount = mcpState.toolCount,
                             ),
                         )
@@ -67,6 +70,10 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
 
             is PreferencesServiceSideEffect.SetMcpPort -> {
                 setMcpPortUseCase(effect.port)
+            }
+
+            is PreferencesServiceSideEffect.SetMcpAuthEnabled -> {
+                setMcpAuthEnabledUseCase(effect.enabled)
             }
 
             is PreferencesServiceSideEffect.CheckTerminalSupport -> {

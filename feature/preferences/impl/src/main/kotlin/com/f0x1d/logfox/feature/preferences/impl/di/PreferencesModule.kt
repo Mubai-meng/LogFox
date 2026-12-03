@@ -61,9 +61,11 @@ import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogTagUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogTidUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogTimeUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogUidUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpAuthEnabledFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpEnabledFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpPortFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpTokenUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpAuthEnabledUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpEnabledUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.notifications.GetAskedNotificationsPermissionUseCase
@@ -157,9 +159,11 @@ import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogTagUseCas
 import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogTidUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogTimeUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogUidUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpAuthEnabledFlowUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpEnabledFlowUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpPortFlowUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpTokenUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpAuthEnabledUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpEnabledUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpPortUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.notifications.GetAskedNotificationsPermissionUseCaseImpl
@@ -640,4 +644,14 @@ internal interface PreferencesModule {
 
     @Binds
     fun bindGetMcpTokenUseCase(impl: GetMcpTokenUseCaseImpl): GetMcpTokenUseCase
+
+    @Binds
+    fun bindGetMcpAuthEnabledFlowUseCase(
+        impl: GetMcpAuthEnabledFlowUseCaseImpl,
+    ): GetMcpAuthEnabledFlowUseCase
+
+    @Binds
+    fun bindSetMcpAuthEnabledUseCase(
+        impl: SetMcpAuthEnabledUseCaseImpl,
+    ): SetMcpAuthEnabledUseCase
 }

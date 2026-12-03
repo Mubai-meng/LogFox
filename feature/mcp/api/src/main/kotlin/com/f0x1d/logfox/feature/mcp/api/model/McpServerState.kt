@@ -6,5 +6,6 @@ data class McpServerState(
     val port: Int,
     val endpoint: String,
     val token: String,
+    val authEnabled: Boolean,
     val toolCount: Int,
 )

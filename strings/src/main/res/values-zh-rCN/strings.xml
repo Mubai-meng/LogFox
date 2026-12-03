@@ -172,6 +172,9 @@
     <string name="mcp_port">端口</string>
     <string name="mcp_port_desc">监听端口，取值 1024 到 65535</string>
     <string name="mcp_endpoint">端点地址</string>
+    <string name="mcp_auth_enable">需要鉴权令牌</string>
+    <string name="mcp_auth_enable_desc">每次请求都会校验 Bearer 令牌。关闭后，只能填写服务器地址、无法自定义请求头的客户端也能直接连接。</string>
+    <string name="mcp_auth_disabled">鉴权已关闭</string>
     <string name="mcp_auth_token">鉴权令牌</string>
     <string name="mcp_running">正在监听端口 %1$d，共 %2$d 个工具</string>
     <string name="mcp_stopped">已停止</string>

@@ -42,6 +42,10 @@ Streamable HTTP，因此配置里要带上同一界面显示的令牌：
 
 也可以先执行 `adb forward tcp:8765 tcp:8765`，再使用 `http://127.0.0.1:8765/mcp`。
 
+如果客户端只能填服务器地址、不支持自定义请求头，把同一界面的「需要鉴权令牌」关掉即可：
+此后连接时只填 `http://<设备 IP>:8765/mcp`，无需携带令牌。关闭鉴权意味着同一网络内的
+任何人都能读取这些日志，只适合在可信网络中使用。
+
 提供的工具：`logs_query`、`logs_statistics`、`logs_clear`、`logcat_dump`、`crashes_list`、
 `crash_get`、`filters_list`、`recordings_list` 与 `device_info`；另有两个资源
 `logfox://logs/recent` 与 `logfox://crashes/recent`。

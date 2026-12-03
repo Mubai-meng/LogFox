@@ -7,6 +7,7 @@ import com.f0x1d.logfox.feature.mcp.impl.server.McpHttpRequest
 import com.f0x1d.logfox.feature.mcp.impl.server.McpHttpResponse
 import com.f0x1d.logfox.feature.mcp.impl.server.McpHttpServer
 import com.f0x1d.logfox.feature.mcp.impl.server.McpRequestHandler
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpAuthEnabledFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpEnabledFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpPortFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpTokenUseCase
@@ -32,6 +33,7 @@ import javax.inject.Singleton
 internal class McpServerManager @Inject constructor(
     private val getMcpEnabledFlowUseCase: GetMcpEnabledFlowUseCase,
     private val getMcpPortFlowUseCase: GetMcpPortFlowUseCase,
+    private val getMcpAuthEnabledFlowUseCase: GetMcpAuthEnabledFlowUseCase,
     private val getMcpTokenUseCase: GetMcpTokenUseCase,
     private val mcpProtocolHandler: McpProtocolHandler,
     private val mcpToolRegistry: McpToolRegistry,
@@ -47,6 +49,7 @@ internal class McpServerManager @Inject constructor(
             port = DEFAULT_PORT,
             endpoint = "",
             token = "",
+            authEnabled = true,
             toolCount = mcpToolRegistry.all.size,
         ),
     )
@@ -63,12 +66,15 @@ internal class McpServerManager @Inject constructor(
             combine(
                 getMcpEnabledFlowUseCase(),
                 getMcpPortFlowUseCase(),
-            ) { enabled, port -> enabled to port }
-                .collectLatest { (enabled, port) -> restart(enabled, port) }
+                getMcpAuthEnabledFlowUseCase(),
+            ) { enabled, port, authEnabled -> Triple(enabled, port, authEnabled) }
+                .collectLatest { (enabled, port, authEnabled) ->
+                    restart(enabled, port, authEnabled)
+                }
         }
     }
 
-    private suspend fun restart(enabled: Boolean, port: Int) {
+    private suspend fun restart(enabled: Boolean, port: Int, authEnabled: Boolean) {
         httpServer?.stop()
         httpServer = null
 
@@ -80,6 +86,7 @@ internal class McpServerManager @Inject constructor(
             port = port,
             endpoint = endpointOf(port),
             token = token,
+            authEnabled = authEnabled,
             toolCount = mcpToolRegistry.all.size,
         )
 
@@ -113,7 +120,7 @@ internal class McpServerManager @Inject constructor(
             )
         }
 
-        if (!request.hasValidToken(getMcpTokenUseCase())) {
+        if (mutableState.value.authEnabled && !request.hasValidToken(getMcpTokenUseCase())) {
             return McpHttpResponse(
                 status = 401,
                 headers = mapOf("WWW-Authenticate" to "Bearer"),

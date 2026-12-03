@@ -10,6 +10,7 @@ internal sealed interface PreferencesServiceCommand {
     data class ShowLogsFromAppLaunchChanged(val enabled: Boolean) : PreferencesServiceCommand
     data class McpEnabledChanged(val enabled: Boolean) : PreferencesServiceCommand
     data class McpPortChanged(val port: Int) : PreferencesServiceCommand
+    data class McpAuthEnabledChanged(val enabled: Boolean) : PreferencesServiceCommand
     data object ConfirmRestartLogging : PreferencesServiceCommand
 
     // Commands from effect handler
@@ -24,6 +25,7 @@ internal sealed interface PreferencesServiceCommand {
         val port: Int,
         val endpoint: String,
         val token: String,
+        val authEnabled: Boolean,
         val toolCount: Int,
     ) : PreferencesServiceCommand
 

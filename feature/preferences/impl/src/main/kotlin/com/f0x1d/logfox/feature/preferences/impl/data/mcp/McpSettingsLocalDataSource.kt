@@ -6,4 +6,5 @@ internal interface McpSettingsLocalDataSource {
     fun enabled(): Preference<Boolean>
     fun port(): Preference<Int>
     fun token(): Preference<String>
+    fun authEnabled(): Preference<Boolean>
 }

@@ -62,6 +62,13 @@ internal class PreferencesServiceFragment :
             }
         }
 
+        findPreference<SwitchPreferenceCompat>("pref_mcp_auth_enabled")?.apply {
+            setOnPreferenceChangeListener { _, newValue ->
+                send(PreferencesServiceCommand.McpAuthEnabledChanged(newValue as Boolean))
+                true
+            }
+        }
+
         findPreference<EditTextPreference>("pref_mcp_port")?.apply {
             setOnPreferenceChangeListener { _, newValue ->
                 val port = (newValue as? String)?.toIntOrNull()
@@ -138,8 +145,17 @@ internal class PreferencesServiceFragment :
         }
 
         findPreference<Preference>("pref_mcp_auth_token")?.apply {
-            summary = state.mcpToken
-            isEnabled = state.mcpToken.isNotBlank()
+            summary = if (state.mcpAuthEnabled) {
+                state.mcpToken
+            } else {
+                requireContext().getString(Strings.mcp_auth_disabled)
+            }
+            isEnabled = state.mcpAuthEnabled && state.mcpToken.isNotBlank()
+        }
+
+        findPreference<SwitchPreferenceCompat>("pref_mcp_auth_enabled")?.apply {
+            isChecked = state.mcpAuthEnabled
+            isEnabled = state.mcpEnabled
         }
 
         if (state.terminalNames.isEmpty()) return

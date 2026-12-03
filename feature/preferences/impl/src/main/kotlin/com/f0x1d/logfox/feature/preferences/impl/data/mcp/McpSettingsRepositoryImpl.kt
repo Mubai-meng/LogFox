@@ -19,4 +19,7 @@ internal class McpSettingsRepositoryImpl @Inject constructor(
 
     override fun token(): PreferenceStateFlow<String> =
         mcpSettingsLocalDataSource.token().asPreferenceStateFlow()
+
+    override fun authEnabled(): PreferenceStateFlow<Boolean> =
+        mcpSettingsLocalDataSource.authEnabled().asPreferenceStateFlow()
 }

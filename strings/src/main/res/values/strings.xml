@@ -34,6 +34,9 @@
     <string name="mcp_port">Port</string>
     <string name="mcp_port_desc">Port to listen on, 1024 to 65535</string>
     <string name="mcp_endpoint">Endpoint</string>
+    <string name="mcp_auth_enable">Require auth token</string>
+    <string name="mcp_auth_enable_desc">Check the bearer token on every request. Turn it off so clients that cannot send headers, like a plain URL field, can connect.</string>
+    <string name="mcp_auth_disabled">Auth disabled</string>
     <string name="mcp_auth_token">Auth token</string>
     <string name="mcp_running">Running on port %1$d with %2$d tools</string>
     <string name="mcp_stopped">Stopped</string>

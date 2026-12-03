@@ -6,4 +6,5 @@ interface McpSettingsRepository {
     fun enabled(): PreferenceStateFlow<Boolean>
     fun port(): PreferenceStateFlow<Int>
     fun token(): PreferenceStateFlow<String>
+    fun authEnabled(): PreferenceStateFlow<Boolean>
 }

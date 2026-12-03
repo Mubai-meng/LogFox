@@ -14,6 +14,7 @@ internal class PreferencesServiceViewStateMapper @Inject constructor() :
         mcpPort = state.mcpPort,
         mcpEndpoint = state.mcpEndpoint,
         mcpToken = state.mcpToken,
+        mcpAuthEnabled = state.mcpAuthEnabled,
         mcpToolCount = state.mcpToolCount,
     )
 }

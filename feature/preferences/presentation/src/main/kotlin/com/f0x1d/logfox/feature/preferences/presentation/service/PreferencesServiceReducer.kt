@@ -32,8 +32,15 @@ internal class PreferencesServiceReducer @Inject constructor() : Reducer<Prefere
                 mcpPort = command.port,
                 mcpEndpoint = command.endpoint,
                 mcpToken = command.token,
+                mcpAuthEnabled = command.authEnabled,
                 mcpToolCount = command.toolCount,
             ).noSideEffects()
+        }
+
+        is PreferencesServiceCommand.McpAuthEnabledChanged -> {
+            state.copy(mcpAuthEnabled = command.enabled).withSideEffects(
+                PreferencesServiceSideEffect.SetMcpAuthEnabled(command.enabled),
+            )
         }
 
         is PreferencesServiceCommand.McpEnabledChanged -> {
