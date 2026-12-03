@@ -16,6 +16,11 @@ on:
         required: false
         type: string
         default: ''
+      abis:
+        description: 'Comma separated list of ABIs to include, empty means all'
+        required: false
+        type: string
+        default: ''
 
 env:
   KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -48,7 +53,14 @@ jobs:
           path: app/keystore
 
       - name: Build APK
-        run: bash ./gradlew :app:assembleRelease --stacktrace --no-daemon
+        env:
+          ABIS: ${{ inputs.abis }}
+        run: |
+          GRADLE_ARGS=()
+          if [[ -n "$ABIS" ]]; then
+            GRADLE_ARGS+=("-Plogfox.abis=$ABIS")
+          fi
+          bash ./gradlew :app:assembleRelease --stacktrace --no-daemon --quiet "${GRADLE_ARGS[@]}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

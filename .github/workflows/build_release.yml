@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 env:
   KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -15,17 +16,28 @@ jobs:
     name: Extract Version
     runs-on: ubuntu-latest
     outputs:
+      tag: ${{ steps.extract.outputs.tag }}
       version_name: ${{ steps.extract.outputs.version_name }}
       version_code: ${{ steps.extract.outputs.version_code }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Extract version from tag
         id: extract
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="$(git describe --tags --abbrev=0)"
+          fi
           # Tag format: v2.2.0-70
           VERSION_NAME="${TAG%-*}"
           VERSION_NAME="${VERSION_NAME#v}"
           VERSION_CODE="${TAG##*-}"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
           echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
           echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
 
@@ -36,6 +48,7 @@ jobs:
     with:
       version_name: ${{ needs.extract_version.outputs.version_name }}
       version_code: ${{ needs.extract_version.outputs.version_code }}
+      abis: 'arm64-v8a'
     secrets: inherit
 
   release:
@@ -54,6 +67,7 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.extract_version.outputs.tag }}
           name: ${{ needs.extract_version.outputs.version_name }}
           files: ./apk/*.apk
           generate_release_notes: true

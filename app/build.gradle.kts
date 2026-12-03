@@ -12,6 +12,17 @@ android {
     defaultConfig {
         applicationId = logFoxPackageName
 
+        providers.gradleProperty("logfox.abis").orNull
+            ?.split(",")
+            ?.map(String::trim)
+            ?.filter(String::isNotEmpty)
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { abis ->
+                ndk {
+                    abiFilters.addAll(abis)
+                }
+            }
+
         versionCode = providers
             .environmentVariable("VERSION_CODE")
             .orNull
