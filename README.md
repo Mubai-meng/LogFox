@@ -73,6 +73,17 @@ LogFox 可以通过 Model Context Protocol 把自身数据交给 AI 客户端，
          height="80" />
 </a>
 
+## 从源码构建
+
+```bash
+./gradlew :app:assembleRelease -Plogfox.abis=arm64-v8a
+```
+
+版本号以 `gradle.properties` 里的 `logfox.versionName` / `logfox.versionCode` 为准，本地构建
+直接使用它们；CI 通过 `VERSION_NAME` / `VERSION_CODE` 环境变量覆盖，变量为空时同样回退到
+`gradle.properties`。发版前请在 `gradle.properties` 里同时递增两者，避免 APK 显示出与实际
+不符的版本。
+
 ## 截图
 
 <p align="center">

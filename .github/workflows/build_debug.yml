@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Version name, empty means "unknown"'
+        description: 'Version name, empty means the one from gradle.properties'
         required: false
         type: string
         default: ''
       version_code:
-        description: 'Version code, empty means the Gradle default'
+        description: 'Version code, empty means the one from gradle.properties'
         required: false
         type: string
         default: ''

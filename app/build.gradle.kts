@@ -23,14 +23,33 @@ android {
                 }
             }
 
-        versionCode = providers
+        // CI passes the version through the environment; a local build falls back to
+        // gradle.properties so it still carries the version it was built from.
+        val envVersionCode = providers
             .environmentVariable("VERSION_CODE")
             .orNull
+            ?.trim()
             ?.toIntOrNull()
-            ?: Int.MAX_VALUE
-        versionName = providers
+        val envVersionName = providers
             .environmentVariable("VERSION_NAME")
-            .getOrElse("unknown")
+            .orNull
+            ?.trim()
+            ?.takeIf(String::isNotEmpty)
+
+        versionCode = envVersionCode
+            ?: providers
+                .gradleProperty("logfox.versionCode")
+                .orNull
+                ?.trim()
+                ?.toIntOrNull()
+            ?: 1
+        versionName = envVersionName
+            ?: providers
+                .gradleProperty("logfox.versionName")
+                .orNull
+                ?.trim()
+                ?.takeIf(String::isNotEmpty)
+            ?: "0.0.0-local"
     }
 
     buildFeatures {
