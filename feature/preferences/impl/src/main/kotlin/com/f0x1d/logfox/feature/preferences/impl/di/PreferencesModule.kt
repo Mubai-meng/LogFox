@@ -63,10 +63,14 @@ import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogTimeUseCas
 import com.f0x1d.logfox.feature.preferences.api.domain.logs.SetShowLogUidUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpAuthEnabledFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpEnabledFlowUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpLanHostFlowUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpLanPortFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpPortFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpTokenUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpAuthEnabledUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpEnabledUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpLanHostUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpLanPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.notifications.GetAskedNotificationsPermissionUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.notifications.SetAskedNotificationsPermissionUseCase
@@ -161,10 +165,14 @@ import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogTimeUseCa
 import com.f0x1d.logfox.feature.preferences.impl.domain.logs.SetShowLogUidUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpAuthEnabledFlowUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpEnabledFlowUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpLanHostFlowUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpLanPortFlowUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpPortFlowUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.GetMcpTokenUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpAuthEnabledUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpEnabledUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpLanHostUseCaseImpl
+import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpLanPortUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.mcp.SetMcpPortUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.notifications.GetAskedNotificationsPermissionUseCaseImpl
 import com.f0x1d.logfox.feature.preferences.impl.domain.notifications.SetAskedNotificationsPermissionUseCaseImpl
@@ -641,6 +649,22 @@ internal interface PreferencesModule {
 
     @Binds
     fun bindSetMcpPortUseCase(impl: SetMcpPortUseCaseImpl): SetMcpPortUseCase
+
+    @Binds
+    fun bindGetMcpLanPortFlowUseCase(
+        impl: GetMcpLanPortFlowUseCaseImpl,
+    ): GetMcpLanPortFlowUseCase
+
+    @Binds
+    fun bindSetMcpLanPortUseCase(impl: SetMcpLanPortUseCaseImpl): SetMcpLanPortUseCase
+
+    @Binds
+    fun bindGetMcpLanHostFlowUseCase(
+        impl: GetMcpLanHostFlowUseCaseImpl,
+    ): GetMcpLanHostFlowUseCase
+
+    @Binds
+    fun bindSetMcpLanHostUseCase(impl: SetMcpLanHostUseCaseImpl): SetMcpLanHostUseCase
 
     @Binds
     fun bindGetMcpTokenUseCase(impl: GetMcpTokenUseCaseImpl): GetMcpTokenUseCase

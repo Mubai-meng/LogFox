@@ -10,12 +10,18 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.OutputStream
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 
 internal class McpHttpServer(
     private val port: Int,
+    /**
+     * Address to bind to. Loopback keeps the listener on this device only,
+     * while `null` binds every interface so other devices on the LAN can connect.
+     */
+    private val bindAddress: InetAddress? = null,
     private val handler: McpRequestHandler,
 ) {
 
@@ -32,7 +38,7 @@ internal class McpHttpServer(
         return try {
             val socket = ServerSocket().apply {
                 reuseAddress = true
-                bind(InetSocketAddress(port))
+                bind(InetSocketAddress(bindAddress, port))
             }
 
             serverSocket = socket
@@ -40,7 +46,7 @@ internal class McpHttpServer(
 
             true
         } catch (throwable: Throwable) {
-            Timber.w(throwable, "Unable to start MCP server on port $port")
+            Timber.w(throwable, "Unable to start MCP server on $bindAddress:$port")
 
             false
         }

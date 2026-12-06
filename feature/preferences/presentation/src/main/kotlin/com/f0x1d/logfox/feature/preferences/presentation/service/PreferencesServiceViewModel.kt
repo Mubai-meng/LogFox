@@ -18,6 +18,11 @@ internal class PreferencesServiceViewModel @Inject constructor(
         mcpRunning = false,
         mcpPort = DEFAULT_MCP_PORT,
         mcpEndpoint = "",
+        mcpLanRunning = false,
+        mcpLanPort = DEFAULT_MCP_LAN_PORT,
+        mcpLanHost = "",
+        mcpLanEndpoint = "",
+        mcpDetectedHost = "",
         mcpToken = "",
         mcpAuthEnabled = true,
         mcpToolCount = 0,
@@ -29,5 +34,6 @@ internal class PreferencesServiceViewModel @Inject constructor(
 ) {
     private companion object {
         const val DEFAULT_MCP_PORT = 8765
+        const val DEFAULT_MCP_LAN_PORT = 8766
     }
 }

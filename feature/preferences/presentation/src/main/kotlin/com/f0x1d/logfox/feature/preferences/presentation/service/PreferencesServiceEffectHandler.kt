@@ -6,6 +6,8 @@ import com.f0x1d.logfox.feature.logging.api.presentation.LoggingServiceDelegate
 import com.f0x1d.logfox.feature.mcp.api.domain.GetMcpServerStateFlowUseCase
 import com.f0x1d.logfox.feature.mcp.api.domain.SetMcpServerEnabledUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpAuthEnabledUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpLanHostUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpLanPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpPortUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.terminal.GetSelectedTerminalTypeFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.terminal.SetSelectedTerminalTypeUseCase
@@ -25,6 +27,8 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
     private val getMcpServerStateFlowUseCase: GetMcpServerStateFlowUseCase,
     private val setMcpServerEnabledUseCase: SetMcpServerEnabledUseCase,
     private val setMcpPortUseCase: SetMcpPortUseCase,
+    private val setMcpLanPortUseCase: SetMcpLanPortUseCase,
+    private val setMcpLanHostUseCase: SetMcpLanHostUseCase,
     private val setMcpAuthEnabledUseCase: SetMcpAuthEnabledUseCase,
 ) : EffectHandler<PreferencesServiceSideEffect, PreferencesServiceCommand> {
 
@@ -55,6 +59,11 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
                                 running = mcpState.running,
                                 port = mcpState.port,
                                 endpoint = mcpState.endpoint,
+                                lanRunning = mcpState.lanRunning,
+                                lanPort = mcpState.lanPort,
+                                lanHost = mcpState.lanHost,
+                                lanEndpoint = mcpState.lanEndpoint,
+                                detectedHost = mcpState.detectedHost,
                                 token = mcpState.token,
                                 authEnabled = mcpState.authEnabled,
                                 toolCount = mcpState.toolCount,
@@ -70,6 +79,14 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
 
             is PreferencesServiceSideEffect.SetMcpPort -> {
                 setMcpPortUseCase(effect.port)
+            }
+
+            is PreferencesServiceSideEffect.SetMcpLanPort -> {
+                setMcpLanPortUseCase(effect.port)
+            }
+
+            is PreferencesServiceSideEffect.SetMcpLanHost -> {
+                setMcpLanHostUseCase(effect.host)
             }
 
             is PreferencesServiceSideEffect.SetMcpAuthEnabled -> {
@@ -103,6 +120,10 @@ internal class PreferencesServiceEffectHandler @Inject constructor(
             }
 
             is PreferencesServiceSideEffect.ShowAndroid13WarningDialog -> {
+                Unit
+            }
+
+            is PreferencesServiceSideEffect.ShowMcpPortsConflictToast -> {
                 Unit
             }
         }

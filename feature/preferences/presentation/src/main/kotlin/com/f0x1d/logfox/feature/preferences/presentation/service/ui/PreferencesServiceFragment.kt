@@ -38,6 +38,9 @@ internal class PreferencesServiceFragment :
 
     override val viewModel by viewModels<PreferencesServiceViewModel>()
 
+    private var localEndpoint: String = ""
+    private var lanEndpoint: String = ""
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.settings_service)
 
@@ -82,22 +85,51 @@ internal class PreferencesServiceFragment :
             }
         }
 
+        findPreference<EditTextPreference>("pref_mcp_lan_port")?.apply {
+            setOnPreferenceChangeListener { _, newValue ->
+                val port = (newValue as? String)?.toIntOrNull()
+
+                if (port == null) {
+                    false
+                } else {
+                    send(PreferencesServiceCommand.McpLanPortChanged(port))
+                    true
+                }
+            }
+        }
+
+        findPreference<EditTextPreference>("pref_mcp_lan_host")?.apply {
+            setOnPreferenceChangeListener { _, newValue ->
+                send(PreferencesServiceCommand.McpLanHostChanged((newValue as? String).orEmpty()))
+                true
+            }
+        }
+
         findPreference<Preference>("pref_mcp_endpoint")?.apply {
-            setOnPreferenceClickListener { preference ->
-                copySummary(preference.summary?.toString().orEmpty())
+            setOnPreferenceClickListener {
+                copyText(localEndpoint)
+                true
+            }
+        }
+
+        findPreference<Preference>("pref_mcp_lan_endpoint")?.apply {
+            setOnPreferenceClickListener {
+                copyText(lanEndpoint)
                 true
             }
         }
 
         findPreference<Preference>("pref_mcp_auth_token")?.apply {
             setOnPreferenceClickListener { preference ->
-                copySummary(preference.summary?.toString().orEmpty())
+                copyText(preference.summary?.toString().orEmpty())
                 true
             }
         }
     }
 
-    private fun copySummary(text: String) {
+    private fun copyText(text: String) {
+        if (text.isBlank()) return
+
         requireContext().copyText(text)
         requireContext().toast(Strings.mcp_copied)
     }
@@ -127,6 +159,7 @@ internal class PreferencesServiceFragment :
                 requireContext().getString(
                     Strings.mcp_running,
                     state.mcpPort,
+                    state.mcpLanPort,
                     state.mcpToolCount,
                 )
             } else {
@@ -139,10 +172,18 @@ internal class PreferencesServiceFragment :
             summary = state.mcpPort.toString()
         }
 
+        localEndpoint = state.mcpEndpoint
+
         findPreference<Preference>("pref_mcp_endpoint")?.apply {
             summary = state.mcpEndpoint
             isEnabled = state.mcpRunning
         }
+
+        renderLanPort(state)
+
+        renderLanHost(state)
+
+        renderLanEndpoint(state)
 
         findPreference<Preference>("pref_mcp_auth_token")?.apply {
             summary = if (state.mcpAuthEnabled) {
@@ -178,6 +219,81 @@ internal class PreferencesServiceFragment :
         }
     }
 
+    private fun renderLanPort(state: PreferencesServiceViewState) {
+        findPreference<EditTextPreference>("pref_mcp_lan_port")?.apply {
+            setText(state.mcpLanPort.toString())
+            summary = state.mcpLanPort.toString()
+        }
+    }
+
+    private fun renderLanHost(state: PreferencesServiceViewState) {
+        findPreference<EditTextPreference>("pref_mcp_lan_host")?.apply {
+            setText(state.mcpLanHost)
+
+            summary = state.mcpLanHost.ifBlank {
+                requireContext().getString(Strings.mcp_lan_unknown)
+            }
+
+            dialogMessage = buildString {
+                append(requireContext().getString(Strings.mcp_lan_host_desc))
+
+                if (state.mcpDetectedHost.isNotBlank()) {
+                    append("\n\n")
+                    append(
+                        requireContext().getString(
+                            Strings.mcp_lan_host_hint,
+                            state.mcpDetectedHost,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun renderLanEndpoint(state: PreferencesServiceViewState) {
+        lanEndpoint = state.mcpLanEndpoint
+
+        findPreference<Preference>("pref_mcp_lan_endpoint")?.apply {
+            val endpointText = when {
+                !state.mcpEnabled -> state.mcpLanEndpoint.ifBlank {
+                    requireContext().getString(Strings.mcp_lan_unknown)
+                }
+
+                !state.mcpLanRunning -> requireContext().getString(
+                    Strings.mcp_lan_failed,
+                    state.mcpLanPort,
+                )
+
+                state.mcpLanEndpoint.isBlank() -> requireContext().getString(
+                    Strings.mcp_lan_unknown,
+                )
+
+                else -> state.mcpLanEndpoint
+            }
+
+            summary = buildString {
+                append(endpointText)
+
+                if (state.mcpEnabled &&
+                    state.mcpLanHost.isNotBlank() &&
+                    state.mcpDetectedHost.isNotBlank() &&
+                    state.mcpLanHost != state.mcpDetectedHost
+                ) {
+                    append("\n")
+                    append(
+                        requireContext().getString(
+                            Strings.mcp_lan_host_missing,
+                            state.mcpLanHost,
+                            state.mcpDetectedHost,
+                        ),
+                    )
+                }
+            }
+
+            isEnabled = state.mcpLanRunning && state.mcpLanEndpoint.isNotBlank()
+        }
+    }
+
     override fun handleSideEffect(sideEffect: PreferencesServiceSideEffect) {
         when (sideEffect) {
             is PreferencesServiceSideEffect.ShowTerminalRestartDialog -> {
@@ -194,6 +310,10 @@ internal class PreferencesServiceFragment :
 
             is PreferencesServiceSideEffect.ShowTerminalUnavailableToast -> {
                 requireContext().toast(Strings.terminal_unavailable)
+            }
+
+            is PreferencesServiceSideEffect.ShowMcpPortsConflictToast -> {
+                requireContext().toast(Strings.mcp_ports_conflict)
             }
 
             is PreferencesServiceSideEffect.ShowAndroid13WarningDialog -> {

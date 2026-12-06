@@ -31,6 +31,11 @@ internal class PreferencesServiceReducer @Inject constructor() : Reducer<Prefere
                 mcpRunning = command.running,
                 mcpPort = command.port,
                 mcpEndpoint = command.endpoint,
+                mcpLanRunning = command.lanRunning,
+                mcpLanPort = command.lanPort,
+                mcpLanHost = command.lanHost,
+                mcpLanEndpoint = command.lanEndpoint,
+                mcpDetectedHost = command.detectedHost,
                 mcpToken = command.token,
                 mcpAuthEnabled = command.authEnabled,
                 mcpToolCount = command.toolCount,
@@ -50,11 +55,37 @@ internal class PreferencesServiceReducer @Inject constructor() : Reducer<Prefere
         }
 
         is PreferencesServiceCommand.McpPortChanged -> {
-            if (command.port in MIN_MCP_PORT..MAX_MCP_PORT) {
-                state.withSideEffects(PreferencesServiceSideEffect.SetMcpPort(command.port))
-            } else {
-                state.noSideEffects()
+            when {
+                command.port !in MIN_MCP_PORT..MAX_MCP_PORT -> state.noSideEffects()
+
+                command.port == state.mcpLanPort -> state.withSideEffects(
+                    PreferencesServiceSideEffect.ShowMcpPortsConflictToast,
+                )
+
+                else -> state.withSideEffects(
+                    PreferencesServiceSideEffect.SetMcpPort(command.port),
+                )
             }
+        }
+
+        is PreferencesServiceCommand.McpLanPortChanged -> {
+            when {
+                command.port !in MIN_MCP_PORT..MAX_MCP_PORT -> state.noSideEffects()
+
+                command.port == state.mcpPort -> state.withSideEffects(
+                    PreferencesServiceSideEffect.ShowMcpPortsConflictToast,
+                )
+
+                else -> state.withSideEffects(
+                    PreferencesServiceSideEffect.SetMcpLanPort(command.port),
+                )
+            }
+        }
+
+        is PreferencesServiceCommand.McpLanHostChanged -> {
+            state.withSideEffects(
+                PreferencesServiceSideEffect.SetMcpLanHost(command.host.trim()),
+            )
         }
 
         is PreferencesServiceCommand.TerminalSelected -> {

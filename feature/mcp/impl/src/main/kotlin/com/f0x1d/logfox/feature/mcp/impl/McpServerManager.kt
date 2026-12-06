@@ -9,8 +9,11 @@ import com.f0x1d.logfox.feature.mcp.impl.server.McpHttpServer
 import com.f0x1d.logfox.feature.mcp.impl.server.McpRequestHandler
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpAuthEnabledFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpEnabledFlowUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpLanHostFlowUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpLanPortFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpPortFlowUseCase
 import com.f0x1d.logfox.feature.preferences.api.domain.mcp.GetMcpTokenUseCase
+import com.f0x1d.logfox.feature.preferences.api.domain.mcp.SetMcpLanHostUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -23,8 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.net.Inet4Address
-import java.net.NetworkInterface
+import java.net.InetAddress
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,6 +35,9 @@ import javax.inject.Singleton
 internal class McpServerManager @Inject constructor(
     private val getMcpEnabledFlowUseCase: GetMcpEnabledFlowUseCase,
     private val getMcpPortFlowUseCase: GetMcpPortFlowUseCase,
+    private val getMcpLanPortFlowUseCase: GetMcpLanPortFlowUseCase,
+    private val getMcpLanHostFlowUseCase: GetMcpLanHostFlowUseCase,
+    private val setMcpLanHostUseCase: SetMcpLanHostUseCase,
     private val getMcpAuthEnabledFlowUseCase: GetMcpAuthEnabledFlowUseCase,
     private val getMcpTokenUseCase: GetMcpTokenUseCase,
     private val mcpProtocolHandler: McpProtocolHandler,
@@ -47,7 +52,12 @@ internal class McpServerManager @Inject constructor(
             enabled = false,
             running = false,
             port = DEFAULT_PORT,
-            endpoint = "",
+            endpoint = loopbackEndpoint(DEFAULT_PORT),
+            lanRunning = false,
+            lanPort = DEFAULT_LAN_PORT,
+            lanHost = "",
+            lanEndpoint = "",
+            detectedHost = "",
             token = "",
             authEnabled = true,
             toolCount = mcpToolRegistry.all.size,
@@ -57,7 +67,13 @@ internal class McpServerManager @Inject constructor(
     val state: StateFlow<McpServerState> = mutableState.asStateFlow()
 
     private var collectJob: Job? = null
-    private var httpServer: McpHttpServer? = null
+    private var localServer: McpHttpServer? = null
+    private var lanServer: McpHttpServer? = null
+
+    private val requestHandler = object : McpRequestHandler {
+        override suspend fun handle(request: McpHttpRequest): McpHttpResponse =
+            handleRequest(request)
+    }
 
     fun start() {
         if (collectJob != null) return
@@ -66,50 +82,114 @@ internal class McpServerManager @Inject constructor(
             combine(
                 getMcpEnabledFlowUseCase(),
                 getMcpPortFlowUseCase(),
+                getMcpLanPortFlowUseCase(),
+                getMcpLanHostFlowUseCase(),
                 getMcpAuthEnabledFlowUseCase(),
-            ) { enabled, port, authEnabled -> Triple(enabled, port, authEnabled) }
-                .collectLatest { (enabled, port, authEnabled) ->
-                    restart(enabled, port, authEnabled)
-                }
+            ) { enabled, port, lanPort, lanHost, authEnabled ->
+                ServerConfig(
+                    enabled = enabled,
+                    port = port,
+                    lanPort = lanPort,
+                    lanHost = lanHost,
+                    authEnabled = authEnabled,
+                )
+            }.collectLatest { config -> restart(config) }
         }
     }
 
-    private suspend fun restart(enabled: Boolean, port: Int, authEnabled: Boolean) {
-        httpServer?.stop()
-        httpServer = null
+    private suspend fun restart(config: ServerConfig) {
+        stopServers()
 
         val token = getMcpTokenUseCase()
+        val detectedHost = LanAddressResolver.detect()
+        val lanHost = config.lanHost.ifBlank {
+            // Pin the address the first time it is resolved, so the LAN endpoint
+            // keeps the same value across restarts instead of following DHCP.
+            if (detectedHost.isNotBlank()) {
+                scope.launch { setMcpLanHostUseCase(detectedHost) }
+            }
+
+            detectedHost
+        }
 
         mutableState.value = McpServerState(
-            enabled = enabled,
+            enabled = config.enabled,
             running = false,
-            port = port,
-            endpoint = endpointOf(port),
+            port = config.port,
+            endpoint = loopbackEndpoint(config.port),
+            lanRunning = false,
+            lanPort = config.lanPort,
+            lanHost = lanHost,
+            lanEndpoint = lanEndpoint(lanHost, config.lanPort),
+            detectedHost = detectedHost,
             token = token,
-            authEnabled = authEnabled,
+            authEnabled = config.authEnabled,
             toolCount = mcpToolRegistry.all.size,
         )
 
-        if (!enabled) {
+        if (!config.enabled) {
             Timber.d("MCP server is disabled")
 
             return
         }
 
+        val localStarted = startLocal(config.port)
+        val lanStarted = startLan(config)
+
+        mutableState.update { state ->
+            state.copy(running = localStarted, lanRunning = lanStarted)
+        }
+
+        Timber.d(
+            "MCP server started: loopback=${config.port}:$localStarted, " +
+                "lan=${config.lanPort}:$lanStarted",
+        )
+    }
+
+    private fun startLocal(port: Int): Boolean {
+        // Bind the IPv4 loopback explicitly: `InetAddress.getLoopbackAddress()`
+        // may resolve to ::1, which `adb forward tcp:...` would never reach.
         val server = McpHttpServer(
             port = port,
-            handler = object : McpRequestHandler {
-                override suspend fun handle(request: McpHttpRequest): McpHttpResponse =
-                    handleRequest(request)
-            },
+            bindAddress = InetAddress.getByName(LOOPBACK_ADDRESS),
+            handler = requestHandler,
         )
 
         val started = server.start()
-        httpServer = server.takeIf { started }
+        if (started) localServer = server
 
-        mutableState.update { state -> state.copy(running = started) }
+        return started
+    }
 
-        Timber.d("MCP server started on port $port: $started")
+    private fun startLan(config: ServerConfig): Boolean {
+        if (config.lanPort == config.port) {
+            Timber.w(
+                "MCP LAN port ${config.lanPort} is already used by the loopback listener",
+            )
+
+            return false
+        }
+
+        // A null bind address listens on every interface, which is what other
+        // devices on the same network need.
+        val server = McpHttpServer(
+            port = config.lanPort,
+            bindAddress = null,
+            handler = requestHandler,
+        )
+
+        val started = server.start()
+        if (started) lanServer = server
+
+        return started
+    }
+
+    private fun stopServers() {
+        localServer?.stop()
+        localServer = null
+
+        lanServer?.stop()
+        lanServer = null
     }
 
     private suspend fun handleRequest(request: McpHttpRequest): McpHttpResponse {
@@ -186,23 +266,25 @@ internal class McpServerManager @Inject constructor(
         )
     }
 
+    private data class ServerConfig(
+        val enabled: Boolean,
+        val port: Int,
+        val lanPort: Int,
+        val lanHost: String,
+        val authEnabled: Boolean,
+    )
+
     private companion object {
         const val DEFAULT_PORT = 8765
+        const val DEFAULT_LAN_PORT = 8766
         const val ENDPOINT_PATH = "/mcp"
         const val HEADER_SESSION_ID = "mcp-session-id"
         const val BEARER_PREFIX = "Bearer "
-
-        fun endpointOf(port: Int) = "http://${localAddress()}:$port$ENDPOINT_PATH"
-
-        fun localAddress(): String = runCatching {
-            NetworkInterface.getNetworkInterfaces().asSequence()
-                .filter { networkInterface -> networkInterface.isUp && !networkInterface.isLoopback }
-                .flatMap { networkInterface -> networkInterface.inetAddresses.asSequence() }
-                .filterIsInstance<Inet4Address>()
-                .firstOrNull { address -> address.isSiteLocalAddress }
-                ?.hostAddress
-        }.getOrNull() ?: LOOPBACK_ADDRESS
-
         const val LOOPBACK_ADDRESS = "127.0.0.1"
+
+        fun loopbackEndpoint(port: Int) = "http://$LOOPBACK_ADDRESS:$port$ENDPOINT_PATH"
+
+        fun lanEndpoint(host: String, port: Int): String =
+            if (host.isBlank()) "" else "http://$host:$port$ENDPOINT_PATH"
     }
 }

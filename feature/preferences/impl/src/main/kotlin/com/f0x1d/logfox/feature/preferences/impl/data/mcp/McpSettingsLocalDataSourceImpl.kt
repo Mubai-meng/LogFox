@@ -23,6 +23,16 @@ internal class McpSettingsLocalDataSourceImpl @Inject constructor(
         defaultValue = DEFAULT_PORT,
     )
 
+    override fun lanPort(): Preference<Int> = intPreference(
+        key = KEY_LAN_PORT,
+        defaultValue = DEFAULT_LAN_PORT,
+    )
+
+    override fun lanHost(): Preference<String> = stringPreference(
+        key = KEY_LAN_HOST,
+        defaultValue = "",
+    )
+
     override fun token(): Preference<String> = stringPreference(
         key = KEY_TOKEN,
         defaultValue = "",
@@ -35,9 +45,12 @@ internal class McpSettingsLocalDataSourceImpl @Inject constructor(
 
     private companion object {
         const val DEFAULT_PORT = 8765
+        const val DEFAULT_LAN_PORT = 8766
 
         const val KEY_ENABLED = "pref_mcp_enabled"
         const val KEY_PORT = "pref_mcp_port"
+        const val KEY_LAN_PORT = "pref_mcp_lan_port"
+        const val KEY_LAN_HOST = "pref_mcp_lan_host"
         const val KEY_TOKEN = "pref_mcp_token"
         const val KEY_AUTH_ENABLED = "pref_mcp_auth_enabled"
     }

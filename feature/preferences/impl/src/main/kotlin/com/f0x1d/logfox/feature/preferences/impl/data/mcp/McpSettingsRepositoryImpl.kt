@@ -17,6 +17,12 @@ internal class McpSettingsRepositoryImpl @Inject constructor(
     override fun port(): PreferenceStateFlow<Int> =
         mcpSettingsLocalDataSource.port().asPreferenceStateFlow()
 
+    override fun lanPort(): PreferenceStateFlow<Int> =
+        mcpSettingsLocalDataSource.lanPort().asPreferenceStateFlow()
+
+    override fun lanHost(): PreferenceStateFlow<String> =
+        mcpSettingsLocalDataSource.lanHost().asPreferenceStateFlow()
+
     override fun token(): PreferenceStateFlow<String> =
         mcpSettingsLocalDataSource.token().asPreferenceStateFlow()
 

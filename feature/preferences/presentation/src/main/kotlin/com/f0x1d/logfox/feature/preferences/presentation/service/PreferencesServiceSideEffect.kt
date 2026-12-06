@@ -10,10 +10,13 @@ internal sealed interface PreferencesServiceSideEffect {
     data object RestartLogging : PreferencesServiceSideEffect
     data class SetMcpEnabled(val enabled: Boolean) : PreferencesServiceSideEffect
     data class SetMcpPort(val port: Int) : PreferencesServiceSideEffect
+    data class SetMcpLanPort(val port: Int) : PreferencesServiceSideEffect
+    data class SetMcpLanHost(val host: String) : PreferencesServiceSideEffect
     data class SetMcpAuthEnabled(val enabled: Boolean) : PreferencesServiceSideEffect
 
     // UI side effects - handled by Fragment
     data object ShowTerminalRestartDialog : PreferencesServiceSideEffect
     data object ShowTerminalUnavailableToast : PreferencesServiceSideEffect
     data object ShowAndroid13WarningDialog : PreferencesServiceSideEffect
+    data object ShowMcpPortsConflictToast : PreferencesServiceSideEffect
 }

@@ -78,6 +78,25 @@
             android:key="pref_mcp_endpoint"
             app:iconSpaceReserved="false" />
 
+        <EditTextPreference
+            android:title="@string/mcp_lan_port"
+            android:key="pref_mcp_lan_port"
+            android:persistent="false"
+            android:dialogMessage="@string/mcp_lan_port_desc"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:title="@string/mcp_lan_host"
+            android:key="pref_mcp_lan_host"
+            android:persistent="false"
+            android:dialogMessage="@string/mcp_lan_host_desc"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:title="@string/mcp_lan_endpoint"
+            android:key="pref_mcp_lan_endpoint"
+            app:iconSpaceReserved="false" />
+
         <SwitchPreferenceCompat
             android:title="@string/mcp_auth_enable"
             android:summary="@string/mcp_auth_enable_desc"

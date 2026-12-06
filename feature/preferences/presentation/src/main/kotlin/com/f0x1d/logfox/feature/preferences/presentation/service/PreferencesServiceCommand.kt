@@ -10,6 +10,8 @@ internal sealed interface PreferencesServiceCommand {
     data class ShowLogsFromAppLaunchChanged(val enabled: Boolean) : PreferencesServiceCommand
     data class McpEnabledChanged(val enabled: Boolean) : PreferencesServiceCommand
     data class McpPortChanged(val port: Int) : PreferencesServiceCommand
+    data class McpLanPortChanged(val port: Int) : PreferencesServiceCommand
+    data class McpLanHostChanged(val host: String) : PreferencesServiceCommand
     data class McpAuthEnabledChanged(val enabled: Boolean) : PreferencesServiceCommand
     data object ConfirmRestartLogging : PreferencesServiceCommand
 
@@ -24,6 +26,11 @@ internal sealed interface PreferencesServiceCommand {
         val running: Boolean,
         val port: Int,
         val endpoint: String,
+        val lanRunning: Boolean,
+        val lanPort: Int,
+        val lanHost: String,
+        val lanEndpoint: String,
+        val detectedHost: String,
         val token: String,
         val authEnabled: Boolean,
         val toolCount: Int,
