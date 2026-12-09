@@ -59,8 +59,12 @@ LogFox 可以通过 Model Context Protocol 把自身数据交给 AI 客户端，
 只适合在可信网络中使用，不需要局域网访问时可以把局域网端口留给其他用途。
 
 提供的工具：`logs_query`、`logs_statistics`、`logs_clear`、`logcat_dump`、`crashes_list`、
-`crash_get`、`filters_list`、`recordings_list` 与 `device_info`；另有两个资源
-`logfox://logs/recent` 与 `logfox://crashes/recent`。
+`crash_get`、`filters_list`、`recordings_list`、`recording_logs` 与 `device_info`；另有三个资源
+`logfox://logs/recent`、`logfox://crashes/recent` 与 `logfox://recordings/active`。
+
+正在录制时以 `recording_logs` 为主：它读取的是当前录制文件，文件只追加不覆盖，而内存缓冲区
+会随新日志不断裁剪。工具描述与 instructions 里已写明这条优先级，agent 会在录制期间自动优先
+读它；`logfox://recordings/active` 则给出同一份内容的最近 100 行，便于客户端轮询。
 
 工具描述、参数说明、instructions 与返回结果都跟随应用语言，中文设备上会输出中文内容，
 当前内置英文与简体中文。

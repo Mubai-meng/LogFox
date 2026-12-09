@@ -11,6 +11,7 @@ import com.f0x1d.logfox.feature.logging.api.data.LogLineFormatterRepository
 import com.f0x1d.logfox.feature.logging.api.model.LogLine
 import com.f0x1d.logfox.feature.preferences.api.data.LogsSettingsRepository
 import com.f0x1d.logfox.feature.recordings.api.data.RecordingState
+import com.f0x1d.logfox.feature.recordings.api.model.ActiveRecordingLogs
 import com.f0x1d.logfox.feature.recordings.api.model.LogRecording
 import com.f0x1d.logfox.feature.recordings.impl.mapper.toEntity
 import com.f0x1d.logfox.feature.strings.Strings
@@ -27,6 +28,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.RandomAccessFile
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -136,6 +138,44 @@ internal class RecordingLocalDataSourceImpl @Inject constructor(
         }
     }
 
+    override suspend fun activeLogs(limit: Int, keyword: String?): ActiveRecordingLogs =
+        withContext(ioDispatcher) {
+            // Buffered lines only reach the file once the display limit is hit, so flush them
+            // before reading; appending is lossless and keeps the recording file complete.
+            dumpLines()
+
+            val currentState = state.value
+            val file = fileMutex.withLock { recordingFile }
+
+            if (file == null || !file.exists()) {
+                return@withContext ActiveRecordingLogs(
+                    state = currentState,
+                    fileName = file?.name,
+                    fileLength = 0L,
+                    scannedLines = 0,
+                    lines = emptyList(),
+                )
+            }
+
+            val scanned = readTailLines(
+                file = file,
+                maxLines = if (keyword.isNullOrBlank()) limit else MAX_SCAN_LINES,
+            )
+            val matched = if (keyword.isNullOrBlank()) {
+                scanned
+            } else {
+                scanned.filter { line -> line.contains(keyword, ignoreCase = true) }
+            }
+
+            ActiveRecordingLogs(
+                state = currentState,
+                fileName = file.name,
+                fileLength = file.length(),
+                scannedLines = scanned.size,
+                lines = matched.takeLast(limit),
+            )
+        }
+
     override suspend fun processLogLine(logLine: LogLine) {
         if (state.value != RecordingState.RECORDING) return
         if (!logLine.suits(enabledFilters.value)) return
@@ -169,5 +209,35 @@ internal class RecordingLocalDataSourceImpl @Inject constructor(
                 recordingFile?.appendText(content + "\n")
             }
         }
+    }
+
+    private fun readTailLines(file: File, maxLines: Int): List<String> {
+        if (maxLines <= 0) return emptyList()
+
+        val length = file.length()
+        if (length <= 0L) return emptyList()
+
+        val start = (length - MAX_TAIL_BYTES).coerceAtLeast(0L)
+
+        val text = RandomAccessFile(file, "r").use { access ->
+            access.seek(start)
+            val bytes = ByteArray((length - start).toInt())
+            access.readFully(bytes)
+            String(bytes, Charsets.UTF_8)
+        }
+
+        val lines = text.split('\n')
+            .map { line -> line.trimEnd('\r') }
+            .filter { line -> line.isNotEmpty() }
+
+        // A byte window can cut the first line in half, so drop it unless we read from the start.
+        val relevant = if (start > 0L) lines.drop(1) else lines
+
+        return relevant.takeLast(maxLines)
+    }
+
+    private companion object {
+        const val MAX_TAIL_BYTES = 4L * 1024 * 1024
+        const val MAX_SCAN_LINES = 20_000
     }
 }

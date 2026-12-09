@@ -1,5 +1,6 @@
 package com.f0x1d.logfox.feature.mcp.impl.di
 
+import com.f0x1d.logfox.feature.mcp.impl.resource.ActiveRecordingResource
 import com.f0x1d.logfox.feature.mcp.impl.resource.McpResource
 import com.f0x1d.logfox.feature.mcp.impl.resource.RecentCrashesResource
 import com.f0x1d.logfox.feature.mcp.impl.resource.RecentLogsResource
@@ -12,6 +13,7 @@ import com.f0x1d.logfox.feature.mcp.impl.tool.LogsClearTool
 import com.f0x1d.logfox.feature.mcp.impl.tool.LogsQueryTool
 import com.f0x1d.logfox.feature.mcp.impl.tool.LogsStatisticsTool
 import com.f0x1d.logfox.feature.mcp.impl.tool.McpTool
+import com.f0x1d.logfox.feature.mcp.impl.tool.RecordingLogsTool
 import com.f0x1d.logfox.feature.mcp.impl.tool.RecordingsListTool
 import dagger.Module
 import dagger.Provides
@@ -57,6 +59,10 @@ internal object McpToolsModule {
 
     @Provides
     @IntoSet
+    fun provideRecordingLogsTool(tool: RecordingLogsTool): McpTool = tool
+
+    @Provides
+    @IntoSet
     fun provideDeviceInfoTool(tool: DeviceInfoTool): McpTool = tool
 
     @Provides
@@ -66,4 +72,8 @@ internal object McpToolsModule {
     @Provides
     @IntoSet
     fun provideRecentCrashesResource(resource: RecentCrashesResource): McpResource = resource
+
+    @Provides
+    @IntoSet
+    fun provideActiveRecordingResource(resource: ActiveRecordingResource): McpResource = resource
 }

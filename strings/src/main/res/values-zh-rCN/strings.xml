@@ -191,14 +191,15 @@
     <string name="mcp_copied">已复制到剪贴板</string>
 
     <!-- MCP 工具 -->
-    <string name="mcp_tool_logs_query_desc">查询 LogFox 当前内存中的日志行。可按级别、标签、包名、pid、关键字和时间戳筛选，在阅读前先把崩溃报告缩小到关键部分。</string>
-    <string name="mcp_tool_logs_statistics_desc">汇总日志缓冲区：总行数、时间范围、各级别行数以及出现最频繁的标签与包名。建议先调用它，再决定详细查询什么。</string>
+    <string name="mcp_tool_logs_query_desc">查询 LogFox 当前内存中的日志行。可按级别、标签、包名、pid、关键字和时间戳筛选，在阅读前先把崩溃报告缩小到关键部分。缓冲区会随新日志不断裁剪，正在录制时请改用 recording_logs。</string>
+    <string name="mcp_tool_logs_statistics_desc">汇总内存中的日志缓冲区：总行数、时间范围、各级别行数以及出现最频繁的标签与包名。建议先调用它，再决定详细查询什么；正在录制时应改用 recording_logs。</string>
     <string name="mcp_tool_logs_clear_desc">清空 LogFox 当前保存的全部日志行，适合在复现问题前使用。</string>
     <string name="mcp_tool_logcat_dump_desc">跳过内存缓冲区，通过特权后端（Root、Shizuku 或 ADB）直接从 logcat 抓取一份最新快照。未授权任何后端时会失败。</string>
     <string name="mcp_tool_crashes_list_desc">列出 LogFox 捕获的崩溃，可按崩溃类型或包名筛选。每条记录都带有 crash_get 所需的 id。</string>
     <string name="mcp_tool_crash_get_desc">返回单个崩溃及其日志文件，Java、JNI 或 ANR 的堆栈就在其中。</string>
     <string name="mcp_tool_filters_list_desc">列出用户在 LogFox 中保存的过滤器及匹配规则，便于智能体查询日志时复用同一套条件。</string>
     <string name="mcp_tool_recordings_list_desc">列出用户在 LogFox 中保存的日志记录，包含创建时间和对应文件。</string>
+    <string name="mcp_tool_recording_logs_desc">读取 LogFox 当前正在写入的录制日志。录制文件只追加、不覆盖，与会被裁剪的内存缓冲区不同，因此正在录制时请优先使用本工具，而不是 logs_query。</string>
     <string name="mcp_tool_device_info_desc">描述设备与提供这些工具 LogFox 版本：机型、Android 版本、ABI 列表和应用版本。</string>
 
     <!-- MCP 工具参数 -->
@@ -207,6 +208,7 @@
     <string name="mcp_arg_package">日志行所属的完整包名</string>
     <string name="mcp_arg_pid">完整的进程 id</string>
     <string name="mcp_arg_keyword">在标签与内容中搜索的子串，不区分大小写</string>
+    <string name="mcp_arg_recording_keyword">在整条录制日志中匹配的子串，不区分大小写</string>
     <string name="mcp_arg_since">只保留该 Unix 时间戳（毫秒）及之后产生的日志行</string>
     <string name="mcp_arg_limit">最多返回的日志行数</string>
     <string name="mcp_arg_newest_first">最新的行优先返回，默认为 true</string>
@@ -223,9 +225,11 @@
     <string name="mcp_resource_recent_logs_desc">LogFox 内存中最近的 %1$d 行日志。</string>
     <string name="mcp_resource_recent_crashes">最近崩溃</string>
     <string name="mcp_resource_recent_crashes_desc">LogFox 捕获的最近 %1$d 条崩溃。</string>
+    <string name="mcp_resource_active_recording">当前录制日志</string>
+    <string name="mcp_resource_active_recording_desc">正在写入的录制文件最近 %1$d 行，这些行不会被覆盖。</string>
 
     <!-- MCP 结果 -->
-    <string name="mcp_instructions">LogFox 提供该 Android 设备已有的日志、崩溃、过滤器与日志记录。先调用 logs_statistics 查看哪些标签与包名占比最高，再用 logs_query 带上 tag、packageName、levels 或 keyword 读取关键行。crash_get 返回单个崩溃保存的堆栈，内存缓冲区不够时可用 logcat_dump 让特权后端抓取最新 logcat 快照。</string>
+    <string name="mcp_instructions">LogFox 提供该 Android 设备已有的日志、崩溃、过滤器与日志记录。正在录制时以 recording_logs 为主：录制文件只追加、不会被裁剪，先读它再考虑只能看到内存缓冲区的 logs_query。先调用 logs_statistics 查看哪些标签与包名占比最高，再用 logs_query 或 recording_logs 带上 keyword 读取关键行。crash_get 返回单个崩溃保存的堆栈，内存缓冲区不够时可用 logcat_dump 让特权后端抓取最新 logcat 快照。</string>
     <string name="mcp_logs_empty">没有匹配的日志行。缓冲区当前有 %1$d 行。</string>
     <string name="mcp_logs_header">缓冲区 %1$d 行，匹配 %2$d 行，返回 %3$d 行</string>
     <string name="mcp_logs_stats_empty">日志缓冲区为空。</string>
@@ -249,6 +253,11 @@
     <string name="mcp_filters_empty">没有保存的过滤器。</string>
     <string name="mcp_filters_untitled">未命名</string>
     <string name="mcp_recordings_empty">没有保存的日志记录。</string>
+    <string name="mcp_recording_not_active">当前没有正在进行的录制。请在 LogFox 里开始录制，或改用 logs_query 读取内存缓冲区。</string>
+    <string name="mcp_recording_empty">录制已开始但还没有日志行。复现问题后再调用。</string>
+    <string name="mcp_recording_header">录制%1$s：%2$s（%3$d 字节），扫描 %4$d 行，匹配 %5$d 行，返回 %6$d 行</string>
+    <string name="mcp_recording_state_recording">进行中</string>
+    <string name="mcp_recording_state_paused">已暂停</string>
     <string name="mcp_resource_logs_empty">日志缓冲区为空。</string>
     <string name="mcp_resource_crashes_empty">没有保存的崩溃。</string>
     <string name="mcp_device_app_label">应用：%1$s %2$s</string>

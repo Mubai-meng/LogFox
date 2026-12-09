@@ -7,6 +7,7 @@ import com.f0x1d.logfox.feature.recordings.api.domain.EndRecordingUseCase
 import com.f0x1d.logfox.feature.recordings.api.domain.ExportRecordingFileUseCase
 import com.f0x1d.logfox.feature.recordings.api.domain.ExportRecordingZipUseCase
 import com.f0x1d.logfox.feature.recordings.api.domain.GetAllRecordingsFlowUseCase
+import com.f0x1d.logfox.feature.recordings.api.domain.GetActiveRecordingLogsUseCase
 import com.f0x1d.logfox.feature.recordings.api.domain.GetRecordingByIdFlowUseCase
 import com.f0x1d.logfox.feature.recordings.api.domain.GetRecordingStateFlowUseCase
 import com.f0x1d.logfox.feature.recordings.api.domain.GetRecordingStateUseCase
@@ -23,6 +24,7 @@ import com.f0x1d.logfox.feature.recordings.impl.domain.DeleteRecordingUseCaseImp
 import com.f0x1d.logfox.feature.recordings.impl.domain.EndRecordingUseCaseImpl
 import com.f0x1d.logfox.feature.recordings.impl.domain.ExportRecordingFileUseCaseImpl
 import com.f0x1d.logfox.feature.recordings.impl.domain.ExportRecordingZipUseCaseImpl
+import com.f0x1d.logfox.feature.recordings.impl.domain.GetActiveRecordingLogsUseCaseImpl
 import com.f0x1d.logfox.feature.recordings.impl.domain.GetAllRecordingsFlowUseCaseImpl
 import com.f0x1d.logfox.feature.recordings.impl.domain.GetRecordingByIdFlowUseCaseImpl
 import com.f0x1d.logfox.feature.recordings.impl.domain.GetRecordingStateFlowUseCaseImpl
@@ -52,6 +54,11 @@ internal interface RecordingsUseCaseModule {
     fun bindGetRecordingByIdFlowUseCase(
         impl: GetRecordingByIdFlowUseCaseImpl,
     ): GetRecordingByIdFlowUseCase
+
+    @Binds
+    fun bindGetActiveRecordingLogsUseCase(
+        impl: GetActiveRecordingLogsUseCaseImpl,
+    ): GetActiveRecordingLogsUseCase
 
     @Binds
     fun bindDeleteRecordingUseCase(impl: DeleteRecordingUseCaseImpl): DeleteRecordingUseCase
